@@ -1,10 +1,13 @@
 <!--
 Sync Impact Report
-- Version change: (none) → 1.0.0 (initial ratification)
-- Modified principles: n/a (new document)
-- Added sections: Core Principles (I-VI), Contraintes Techniques, Workflow Spec-Driven, Governance
+- Version change: 1.0.0 → 1.1.0
+- Modified principles: III. Le serveur fait autorité — ajout d'une exception explicite pour le
+  panneau de contrôle admin (sélecteur/import de circuit, lancer/pause/stop), avec mise en garde
+  sur l'absence d'authentification
+- Added sections: none (clarification au sein d'un principe existant)
 - Removed sections: none
-- Follow-up TODOs: none
+- Follow-up TODOs: aucun point d'authentification n'est planifié pour l'instant ; à revisiter si
+  le déploiement Internet public devient réel (cf. Contraintes Techniques)
 -->
 # F1 Track Constitution
 
@@ -31,8 +34,17 @@ dans n'importe quel langage sans lire le code source du serveur. Tout changement
 Le serveur de simulation est l'unique source de vérité sur la position, la vitesse, les tours,
 les checkpoints et le classement. Les scripts pilotes n'envoient que des commandes d'intention
 (accélérateur, frein, direction) ; ils ne transmettent jamais une position ou un état de course.
-Le client d'affichage est un pur spectateur en lecture seule (WebSocket) : il ne calcule aucune
-règle de jeu, il affiche l'état reçu du serveur.
+Le client d'affichage est un spectateur en lecture seule pour tout ce qui concerne la course
+elle-même : il ne calcule aucune règle de jeu, il affiche l'état reçu du serveur.
+
+**Exception explicite — panneau de contrôle admin** : le client expose un sélecteur/importeur de
+circuit et des commandes lancer/pause/stop, envoyées au serveur via le même canal WebSocket. Le
+serveur reste seul à exécuter ces actions (validation, chargement, changement d'état de course) ;
+le client ne fait qu'émettre une intention explicite, jamais de calcul. Ces commandes ne sont PAS
+authentifiées (cohérent avec l'absence de compte utilisateur du projet) : tout visiteur de la
+page spectateur peut les déclencher. Risque résiduel connu et accepté pour cette version, comme
+le token en clair (§Contraintes Techniques) — à réévaluer avant un déploiement Internet public
+réel où des inconnus pourraient perturber une course en cours.
 
 ### IV. Physique simple, volontairement limitée (KISS)
 La simulation reste arcade et prévisible : pas de frottement, pas de dérapage, pas de dommages,
@@ -91,4 +103,4 @@ incompatible d'un principe, MINOR pour l'ajout d'un principe ou d'une section, P
 clarification de formulation. Toute revue de code ou de spec doit vérifier la conformité aux six
 principes ci-dessus.
 
-**Version**: 1.0.0 | **Ratified**: 2026-08-21 | **Last Amended**: 2026-08-21
+**Version**: 1.1.0 | **Ratified**: 2026-08-21 | **Last Amended**: 2026-08-22

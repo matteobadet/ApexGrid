@@ -121,7 +121,9 @@ decide your next move:
   reach next, in order — steering toward `nextCheckpoints[0].position` is the simplest way to
   follow the track.
 - `cars` lists every *other* car currently racing (not you), with a smaller set of fields.
-- `raceState` is `"waiting"`, `"running"`, or `"finished"`.
+- `raceState` is `"waiting"`, `"running"`, `"paused"`, or `"finished"`. Physics only advance
+  while `"running"` — your car sits exactly still (and `tick` stops incrementing) whenever an
+  operator pauses or stops the race from the spectator page's control panel (§6).
 
 A basic strategy — full throttle, steer toward `nextCheckpoints[0]` — is enough to complete laps
 on a simple circuit. See [`examples/drivers/python/basic_driver.py`](../examples/drivers/python/basic_driver.py)
@@ -141,23 +143,62 @@ The server may send you an `error` message instead of (or in addition to) normal
 | `BAD_TOKEN`   | An `input` was sent with an unknown/expired token.               |
 | `BAD_MESSAGE` | A line couldn't be parsed (bad JSON, unknown `type`, missing field). Non-fatal — fix and keep sending. |
 
-## 6. Spectator connection (read-only, WebSocket)
+## 6. Spectator connection (WebSocket)
 
 If you're building a viewer instead of a driver script, connect a WebSocket to the server's
-spectator port (default **7879**) instead of the TCP port above. This connection is read-only:
-anything you send to it is ignored.
+spectator port (default **7879**) instead of the TCP port above.
 
 On connect, you get the full circuit once:
 
 ```json
 {"type":"track","track": { "id": "basic_oval", "name": "Basic Oval", "grid": {"...": "..."}, "tiles": ["..."], "checkpoints": ["..."], "startPositions": ["..."] }}
 ```
+You also get a fresh `track` message any time the active circuit changes (see admin commands
+below) — not just on your own connect.
 
 Then, periodically, the live race state:
 
 ```json
 {"type":"state","tick":12345,"cars":[{"carId":"car_7f3a","carName":"Scuderia Bot","position":{"x":120.4,"y":88.2},"angle":1.57,"lap":2,"rank":1}],"raceState":"running"}
 ```
+
+### Admin commands (spectator → server)
+
+Unlike everything else on this connection, these messages DO act on the simulation — they back
+the control panel (track selector/importer, launch/pause/stop) on the spectator page. **There is
+no authentication**: anything connected to this port can send them. Every message gets exactly
+one reply, either a `trackList` or a `controlAck`.
+
+```json
+{"type":"listTracks"}
+→ {"type":"trackList","tracks":[{"id":"basic_oval","name":"Basic Oval"}, {"...": "..."}]}
+
+{"type":"selectTrack","trackId":"sprint_oval"}
+→ {"type":"controlAck","ok":true,"message":"track \"Sprint Oval\" loaded"}
+  (also triggers a fresh `track` broadcast to every connected spectator)
+
+{"type":"importTrack","track": { "id": "my_track", "...": "..." }}
+→ {"type":"controlAck","ok":true,"message":"track \"My Track\" imported and loaded"}
+  (the full Track JSON — same shape as a `track` message's payload; validated the same way as
+  every other circuit in the project, id must be unique and match `^[a-z0-9_]+$`, ~256KB cap;
+  also triggers a fresh `track` broadcast on success)
+
+{"type":"launch"}
+→ {"type":"controlAck","ok":true,"message":"race launched"}
+
+{"type":"pause"}
+→ {"type":"controlAck","ok":true,"message":"race paused"}
+
+{"type":"stop"}
+→ {"type":"controlAck","ok":true,"message":"race stopped and reset"}
+  (every connected car is reset to its starting grid position, lap 0)
+```
+
+`selectTrack`/`importTrack` reset every currently-connected car onto the new track's grid
+(position, lap, checkpoint progress) rather than disconnecting them — a driver script doesn't
+need to reconnect when the operator changes circuit, its next telemetry just reflects the new
+track. A `controlAck` with `"ok":false` means the command was rejected (unknown track id, invalid
+upload, malformed JSON, …); the `message` explains why and nothing changes.
 
 ## 7. Coordinates
 

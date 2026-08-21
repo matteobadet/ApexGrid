@@ -61,7 +61,7 @@ export interface YouTelemetry {
   rank: number;
 }
 
-export type RaceState = "waiting" | "running" | "finished";
+export type RaceState = "waiting" | "running" | "paused" | "finished";
 
 export interface TelemetryMessage {
   type: "telemetry";
@@ -96,4 +96,60 @@ export interface StateMessage {
   raceState: RaceState;
 }
 
-export type ServerToSpectatorMessage = TrackMessage | StateMessage;
+export interface TrackSummary {
+  id: string;
+  name: string;
+}
+
+export interface TrackListMessage {
+  type: "trackList";
+  tracks: TrackSummary[];
+}
+
+export interface ControlAckMessage {
+  type: "controlAck";
+  ok: boolean;
+  message: string;
+}
+
+export type ServerToSpectatorMessage = TrackMessage | StateMessage | TrackListMessage | ControlAckMessage;
+
+/**
+ * Admin/control commands, spectator -> server. Unlike the rest of the spectator connection
+ * these DO act on the simulation (select/import a track, launch/pause/stop the race) — see
+ * Constitution III amendment and docs/protocol.md for the trust-model caveat: there is no
+ * authentication, so anyone with the spectator page can issue these.
+ */
+export interface ListTracksMessage {
+  type: "listTracks";
+}
+
+export interface SelectTrackMessage {
+  type: "selectTrack";
+  trackId: string;
+}
+
+export interface ImportTrackMessage {
+  type: "importTrack";
+  track: Track;
+}
+
+export interface LaunchMessage {
+  type: "launch";
+}
+
+export interface PauseMessage {
+  type: "pause";
+}
+
+export interface StopMessage {
+  type: "stop";
+}
+
+export type ClientToSpectatorMessage =
+  | ListTracksMessage
+  | SelectTrackMessage
+  | ImportTrackMessage
+  | LaunchMessage
+  | PauseMessage
+  | StopMessage;

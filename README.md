@@ -34,6 +34,8 @@ Puis, dans un autre terminal :
 
 ```bash
 python examples/drivers/python/basic_driver.py --host localhost --port 7878 --name "Test Bot"
+# ou, en Node.js (aucune dépendance) :
+node examples/drivers/nodejs/basic_driver.js --host localhost --port 7878 --name "Test Bot"
 ```
 
 Et, pour regarder la course en direct, dans un troisième terminal :
@@ -44,6 +46,11 @@ npm run dev:client
 
 (ouvre http://localhost:5173, connecté par défaut à `ws://<host>:7879`)
 
+Le panneau en haut à droite permet de choisir le circuit actif, d'en importer un nouveau (`.json`
+exporté par l'éditeur), et de lancer/mettre en pause/arrêter la course — voir le bouton **? Aide**
+pour un rappel du protocole avec exemples Python/Node.js. **Ces commandes ne sont pas
+authentifiées** : tout visiteur de la page peut les utiliser (cf. Constitution III, amendement).
+
 L'éditeur de circuits est accessible sur http://localhost:5173/#editor : placer/effacer des
 tuiles, poser les checkpoints (le premier devient la ligne de départ/arrivée), puis "Exporter le
 circuit" télécharge un `.json` prêt à être déposé dans `tracks/fixed/` et chargé par le serveur
@@ -52,7 +59,7 @@ circuit" télécharge un `.json` prêt à être déposé dans `tracks/fixed/` et
 Pour générer un circuit procédural (voir [generator/README.md](generator/README.md)) :
 
 ```bash
-npm run generate --workspace generator -- --seed 42 --out ../tracks/fixed/seed-42.json
+npm run generate --workspace generator -- --seed 42 --out ../tracks/generated/seed-42.json
 ```
 
 ## État d'avancement
@@ -65,3 +72,5 @@ npm run generate --workspace generator -- --seed 42 --out ../tracks/fixed/seed-4
 - [x] 20 circuits fixes (+ 1 circuit de développement), tous validés boucle fermée
 - [x] Éditeur de circuits (mode `#editor` du client)
 - [x] Générateur procédural de circuits (marche aléatoire + validateur partagé)
+- [x] Panneau de contrôle admin : sélecteur/importeur de circuit, lancer/pause/stop, aide
+      (Python + Node.js) — non authentifié, voir Constitution III

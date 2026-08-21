@@ -22,7 +22,8 @@ export class Hud {
   }
 
   update(tick: number, cars: CarSummary[], raceState: RaceState, targetedCarId: string | null): void {
-    this.chronoEl.textContent = raceState === "waiting" ? "--:--" : formatChrono(tick);
+    const chrono = raceState === "waiting" ? "--:--" : formatChrono(tick);
+    this.chronoEl.textContent = raceState === "paused" ? `${chrono} ⏸` : chrono;
 
     const sorted = [...cars].sort((a, b) => a.rank - b.rank);
     this.standingsEl.innerHTML = sorted

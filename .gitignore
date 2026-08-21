@@ -6,3 +6,4 @@ build/
 .env.local
 client/dist/
 tracks/generated/*.json
+tracks/imported/*.json

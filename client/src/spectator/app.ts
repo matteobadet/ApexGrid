@@ -4,6 +4,7 @@ import { findFinishCell, TileRenderer, type Cell } from "../render/tiles.js";
 import { CarRenderer, findCarNear } from "../render/cars.js";
 import { fitCamera, screenToWorld, type Camera } from "../render/camera.js";
 import { Hud } from "./hud.js";
+import { ControlPanel } from "./controls.js";
 
 function wsUrl(): string {
   const params = new URLSearchParams(window.location.search);
@@ -37,9 +38,12 @@ export function startSpectator(): void {
       track = receivedTrack;
       finishCell = findFinishCell(track.grid.tileSize, track.checkpoints.find((c) => c.id === 0));
       resizeCanvas();
+      controls.setCurrentTrack(track.id);
+      controls.requestTrackList();
     },
     onState: (state) => {
       latestState = state;
+      controls.updateRaceState(state.raceState);
     },
     onConnectionChange: (connected) => {
       connectionBanner.classList.toggle("visible", !connected);
@@ -48,7 +52,11 @@ export function startSpectator(): void {
         targetedCarId = null;
       }
     },
+    onTrackList: (message) => controls.onTrackList(message),
+    onControlAck: (message) => controls.onControlAck(message),
   });
+
+  const controls = new ControlPanel(client);
 
   canvas.addEventListener("click", (event) => {
     if (!camera || !latestState) return;

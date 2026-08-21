@@ -1,16 +1,27 @@
-import type { ServerToSpectatorMessage, StateMessage, Track } from "@f1track/shared";
+import type {
+  ClientToSpectatorMessage,
+  ControlAckMessage,
+  ServerToSpectatorMessage,
+  StateMessage,
+  Track,
+  TrackListMessage,
+} from "@f1track/shared";
 
 export interface SpectatorClientHandlers {
   onTrack: (track: Track) => void;
   onState: (state: StateMessage) => void;
   onConnectionChange: (connected: boolean) => void;
+  onTrackList: (message: TrackListMessage) => void;
+  onControlAck: (message: ControlAckMessage) => void;
 }
 
 const RECONNECT_DELAY_MS = 1500;
 
 /**
- * Read-only spectator connection (Constitution III — the client never influences the
- * simulation, so this only ever listens; there is nothing to send).
+ * Spectator connection. Mostly read-only (track/state broadcasts), but also carries the admin
+ * commands (track selector/importer, launch/pause/stop — see Constitution III amendment): this
+ * is the one place the client is allowed to influence the simulation, and only because the user
+ * explicitly clicked a control-panel button, never automatically.
  */
 export class SpectatorClient {
   private ws: WebSocket | null = null;
@@ -33,6 +44,8 @@ export class SpectatorClient {
       const message = JSON.parse(event.data as string) as ServerToSpectatorMessage;
       if (message.type === "track") this.handlers.onTrack(message.track);
       else if (message.type === "state") this.handlers.onState(message);
+      else if (message.type === "trackList") this.handlers.onTrackList(message);
+      else if (message.type === "controlAck") this.handlers.onControlAck(message);
     });
 
     ws.addEventListener("close", () => {
@@ -46,6 +59,10 @@ export class SpectatorClient {
   close(): void {
     this.closedByUser = true;
     this.ws?.close();
+  }
+
+  send(message: ClientToSpectatorMessage): void {
+    if (this.ws?.readyState === WebSocket.OPEN) this.ws.send(JSON.stringify(message));
   }
 
   private scheduleReconnect(): void {

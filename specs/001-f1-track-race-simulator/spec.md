@@ -217,6 +217,15 @@ que chacun passe le même validateur de boucle fermée que les circuits fixes et
 - **FR-022**: Le format exact des messages échangés (handshake, token, commandes, télémétrie)
   DOIT être documenté indépendamment du code serveur, de façon suffisante pour qu'un tiers
   écrive son propre script sans lire le code source.
+- **FR-023**: Le client d'affichage DOIT proposer un panneau de contrôle permettant de choisir le
+  circuit actif parmi ceux disponibles côté serveur, d'en importer un nouveau (validé par le même
+  validateur que les autres sources de circuits), et de lancer/mettre en pause/arrêter la course.
+- **FR-024**: Un changement de circuit (sélection ou import) DOIT réinitialiser les voitures déjà
+  connectées sur la grille du nouveau circuit plutôt que de couper leur connexion — un script
+  pilote n'a pas besoin de se reconnecter quand l'opérateur change de circuit.
+- **FR-025**: Un arrêt ("Stop") DOIT remettre chaque voiture à sa position de départ (tour 0)
+  sans déconnecter les scripts pilotes ; une pause DOIT geler la simulation en l'état (position,
+  tour, chrono) sans réinitialiser quoi que ce soit, reprise possible via "Lancer".
 
 ### Key Entities
 
@@ -266,8 +275,11 @@ que chacun passe le même validateur de boucle fermée que les circuits fixes et
 - Le transport TCP des scripts pilotes n'est pas chiffré en V1 (le token circule en clair) ; ce
   risque est explicitement accepté par le projet pour cette version, une évolution TLS restant
   possible plus tard sans changer la structure des messages.
-- Le client d'affichage n'a pas d'authentification particulière : c'est une vue publique en
-  lecture seule de l'état de course.
+- Le client d'affichage n'a pas d'authentification particulière : c'est une vue publique de
+  l'état de course. Son panneau de contrôle (FR-023..025) n'est pas non plus authentifié —
+  n'importe quel visiteur de la page peut changer de circuit ou lancer/pauser/stopper la course ;
+  risque accepté pour cette version au même titre que le token en clair, à réévaluer avant un
+  déploiement Internet public réel (Constitution III, amendement).
 - "Boucle fermée valide" signifie : un tracé de piste connecté sans embranchement (largeur de
   piste cohérente sur tout le parcours), qui revient à son point de départ, avec une ligne de
   départ/arrivée unique et des checkpoints ordonnés couvrant l'ensemble du tour.

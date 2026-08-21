@@ -9,7 +9,7 @@ import type {
 } from "@f1track/shared";
 import type { CarState } from "../types.js";
 import type { LoadedTrack } from "./track.js";
-import { createCar, stepCar } from "./car.js";
+import { createCar, resetCarToStart, stepCar } from "./car.js";
 import { probeWallDistance, segmentsIntersect } from "./geometry.js";
 import { INPUT_TIMEOUT_MS, TICK_MS, WALL_PROBE_MAX_RANGE, WALL_PROBE_STEP } from "../config.js";
 
@@ -29,7 +29,7 @@ function summaryOf(car: CarState): CarSummary {
 }
 
 export class World {
-  readonly loadedTrack: LoadedTrack;
+  loadedTrack: LoadedTrack;
   readonly cars = new Map<string, CarState>();
   tick = 0;
   raceState: RaceState = "running";
@@ -43,11 +43,15 @@ export class World {
     return this.loadedTrack.track;
   }
 
-  addCar(carId: string, carName: string): CarState {
+  private nextStart(): { x: number; y: number; angle: number } {
     const starts = this.track.startPositions;
     const start = starts[this.nextStartSlot % starts.length];
     this.nextStartSlot++;
-    const car = createCar(carId, carName, start, this.track.checkpoints.length);
+    return start;
+  }
+
+  addCar(carId: string, carName: string): CarState {
+    const car = createCar(carId, carName, this.nextStart(), this.track.checkpoints.length);
     this.cars.set(carId, car);
     return car;
   }
@@ -60,6 +64,39 @@ export class World {
     this.cars.delete(carId);
   }
 
+  /** Admin control: (re)starts the tick loop advancing the simulation. */
+  launch(): void {
+    this.raceState = "running";
+  }
+
+  /** Admin control: freezes the simulation in place (cars keep their position/lap). */
+  pauseRace(): void {
+    if (this.raceState === "running") this.raceState = "paused";
+  }
+
+  /** Admin control: freezes the simulation and resets every car back to the grid. */
+  stopRace(): void {
+    this.raceState = "waiting";
+    this.nextStartSlot = 0;
+    for (const car of this.cars.values()) {
+      resetCarToStart(car, this.nextStart(), this.track.checkpoints.length);
+    }
+  }
+
+  /**
+   * Admin control: swaps in a different track. Existing connected cars are kept (their driver
+   * scripts don't need to reconnect) but reset onto the new track's grid, since their previous
+   * position/checkpoint progress refers to a track that's no longer loaded.
+   */
+  selectTrack(loadedTrack: LoadedTrack): void {
+    this.loadedTrack = loadedTrack;
+    this.raceState = "waiting";
+    this.nextStartSlot = 0;
+    for (const car of this.cars.values()) {
+      resetCarToStart(car, this.nextStart(), this.track.checkpoints.length);
+    }
+  }
+
   applyInput(carId: string, throttle: number, brake: number, steer: number): void {
     const car = this.cars.get(carId);
     if (!car) return;
@@ -69,8 +106,13 @@ export class World {
     car.lastInputAt = Date.now();
   }
 
-  /** One 30Hz simulation step: input timeout -> physics/collision -> checkpoints -> ranks. */
+  /**
+   * One 30Hz simulation step: input timeout -> physics/collision -> checkpoints -> ranks.
+   * A no-op while paused/waiting (admin control) — cars stay exactly where they are.
+   */
   tickOnce(): void {
+    if (this.raceState !== "running") return;
+
     const now = Date.now();
     for (const car of this.cars.values()) {
       if (now - car.lastInputAt > INPUT_TIMEOUT_MS) {

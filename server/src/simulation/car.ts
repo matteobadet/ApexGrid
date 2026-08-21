@@ -9,24 +9,48 @@ export function createCar(
   start: { x: number; y: number; angle: number },
   checkpointCount: number,
 ): CarState {
-  return {
+  const car: CarState = {
     carId,
     carName,
-    position: { x: start.x, y: start.y },
+    position: { x: 0, y: 0 },
     velocity: { x: 0, y: 0 },
     speed: 0,
-    angle: start.angle,
+    angle: 0,
     throttle: 0,
     brake: 0,
     steer: 0,
     lap: 0,
-    // Normally the next expected checkpoint after the start line (index 1). With only a single
-    // checkpoint on the whole track (that checkpoint IS the start/finish line), index 1 would be
-    // out of bounds — wrap so the car immediately expects to re-cross checkpoint 0 to lap.
-    nextCheckpointIndex: 1 % checkpointCount,
+    nextCheckpointIndex: 0,
     lastInputAt: Date.now(),
     rank: 1,
   };
+  resetCarToStart(car, start, checkpointCount);
+  return car;
+}
+
+/**
+ * Puts a car back on the grid (used both when it first joins and by the admin "stop"/"select
+ * track" controls) — position, physics state, lap and checkpoint progress all reset.
+ */
+export function resetCarToStart(
+  car: CarState,
+  start: { x: number; y: number; angle: number },
+  checkpointCount: number,
+): void {
+  car.position = { x: start.x, y: start.y };
+  car.velocity = { x: 0, y: 0 };
+  car.speed = 0;
+  car.angle = start.angle;
+  car.throttle = 0;
+  car.brake = 0;
+  car.steer = 0;
+  car.lap = 0;
+  // Normally the next expected checkpoint after the start line (index 1). With only a single
+  // checkpoint on the whole track (that checkpoint IS the start/finish line), index 1 would be
+  // out of bounds — wrap so the car immediately expects to re-cross checkpoint 0 to lap.
+  car.nextCheckpointIndex = 1 % checkpointCount;
+  car.lastInputAt = Date.now();
+  car.rank = 1;
 }
 
 /**

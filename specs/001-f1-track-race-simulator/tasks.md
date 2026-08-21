@@ -229,6 +229,43 @@ un mur.
 
 ---
 
+## Phase 9: Post-launch — Panneau de contrôle admin (FR-023..025)
+
+**Contexte**: demande explicite de l'utilisateur après la Phase 8, une fois les 5 volets du
+brief livrés. Amende Constitution III (v1.1.0) — voir le Sync Impact Report du fichier.
+
+- [x] T055 Protocole : `RaceState` étendu avec `"paused"` ; nouveaux messages spectateur→serveur
+      (`listTracks`, `selectTrack`, `importTrack`, `launch`, `pause`, `stop`) et serveur→spectateur
+      (`trackList`, `controlAck`) dans `shared/src/protocol.ts`, documentés dans
+      `docs/protocol.md` §6
+- [x] T056 `server/src/simulation/world.ts` : `launch()`/`pauseRace()`/`stopRace()`/
+      `selectTrack()` ; `tickOnce()` devient un no-op hors `raceState:"running"` ; `stopRace`/
+      `selectTrack` remettent chaque voiture connectée sur la grille (`car.ts` `resetCarToStart`,
+      factorisé depuis `createCar`)
+- [x] T057 `server/src/simulation/trackLibrary.ts` : liste les circuits de `tracks/fixed/` +
+      `tracks/imported/` ; valide et persiste un import (id `^[a-z0-9_]+$` anti path-traversal,
+      cap ~256KB, refus d'écraser un id existant, même `validateTrack` que partout ailleurs)
+- [x] T058 `server/src/net/adminController.ts` + `wsServer.ts` : dispatche les commandes admin,
+      rediffuse `track` à tous les spectateurs après un changement, cap de taille de message WS
+- [x] T059 Client : `control-panel` (sélecteur + import + lancer/pause/stop) et modale d'aide
+      (`client/src/spectator/controls.ts`) avec exemples Python et Node.js — le second est un
+      nouvel exemple réel testé (`examples/drivers/nodejs/basic_driver.js`), pas seulement un
+      extrait de la modale
+- [x] T060 Tests : `world.test.ts` (pause gèle position/tick, launch reprend, stop réinitialise,
+      selectTrack change de circuit et réinitialise les voitures connectées), `trackLibrary.test.ts`
+      (7 tests : liste, import valide, taille excessive, id dangereux, collision d'id, circuit
+      invalide, id inconnu), `adminController.test.ts` (6 tests de dispatch). Vérifié aussi en
+      conditions réelles avec un script pilote connecté en continu : pause a gelé le tick côté
+      serveur (confirmé par une lecture directe de l'état WS), lancer a repris, stop a remis la
+      voiture exactement sur la ligne de départ, la sélection et l'import de circuit ont
+      repositionné la voiture sans qu'elle ait besoin de se reconnecter
+
+**Note de confiance**: ces commandes ne sont pas authentifiées (aucun système de compte dans ce
+projet) — n'importe quel visiteur de la page spectateur peut les déclencher. Accepté pour cette
+version au même titre que le token en clair ; à revoir avant un déploiement Internet public réel.
+
+---
+
 ## Dependencies & Execution Order
 
 - Setup (Phase 1) → Foundational (Phase 2) → bloque toutes les user stories.

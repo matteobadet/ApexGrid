@@ -33,3 +33,70 @@ describe("World with a single-checkpoint track", () => {
     expect(car.nextCheckpointIndex).toBe(0);
   });
 });
+
+describe("admin race controls", () => {
+  it("pauseRace freezes the car in place and stops the tick counter", () => {
+    const world = new World(loadTrack(SINGLE_CHECKPOINT_TRACK));
+    const car = world.addCar("car_1", "Solo");
+    world.applyInput(car.carId, 1, 0, 0);
+    world.tickOnce();
+    const frozenPosition = { ...car.position };
+    const frozenTick = world.tick;
+
+    world.pauseRace();
+    expect(world.raceState).toBe("paused");
+    for (let i = 0; i < 10; i++) world.tickOnce();
+
+    expect(car.position).toEqual(frozenPosition);
+    expect(world.tick).toBe(frozenTick);
+  });
+
+  it("launch resumes a paused race", () => {
+    const world = new World(loadTrack(SINGLE_CHECKPOINT_TRACK));
+    const car = world.addCar("car_1", "Solo");
+    world.applyInput(car.carId, 1, 0, 0);
+    world.pauseRace();
+    world.tickOnce();
+    const frozenPosition = { ...car.position };
+
+    world.launch();
+    expect(world.raceState).toBe("running");
+    world.tickOnce();
+
+    expect(car.position).not.toEqual(frozenPosition);
+  });
+
+  it("stopRace resets every car to the grid and waits for the next launch", () => {
+    const world = new World(loadTrack(SINGLE_CHECKPOINT_TRACK));
+    const car = world.addCar("car_1", "Solo");
+    world.applyInput(car.carId, 1, 0, 0);
+    for (let i = 0; i < 30; i++) world.tickOnce();
+    expect(car.position).not.toEqual({ x: 64, y: 64 });
+
+    world.stopRace();
+
+    expect(world.raceState).toBe("waiting");
+    expect(car.position).toEqual({ x: 64, y: 64 });
+    expect(car.lap).toBe(0);
+    expect(car.speed).toBe(0);
+  });
+
+  it("selectTrack swaps the active track and resets connected cars onto its grid", () => {
+    const world = new World(loadTrack(SINGLE_CHECKPOINT_TRACK));
+    const car = world.addCar("car_1", "Solo");
+    world.applyInput(car.carId, 1, 0, 0);
+    for (let i = 0; i < 30; i++) world.tickOnce();
+
+    const otherTrack: Track = {
+      ...SINGLE_CHECKPOINT_TRACK,
+      id: "other",
+      name: "Other",
+      startPositions: [{ x: 192, y: 64, angle: 0 }], // a different (still valid) start cell
+    };
+    world.selectTrack(loadTrack(otherTrack));
+
+    expect(world.track.id).toBe("other");
+    expect(world.raceState).toBe("waiting");
+    expect(car.position).toEqual({ x: 192, y: 64 });
+  });
+});
