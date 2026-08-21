@@ -1,15 +1,31 @@
 import { describe, expect, it } from "vitest";
+import type { Tile } from "@f1track/shared";
 import { isOnTrack, resolveWallCollision } from "./collision.js";
 import { createCar, stepCar } from "./car.js";
 
 const TILE_SIZE = 128;
-// A single track tile at (0,0): world x/y in [0,128).
-const SINGLE_TILE = new Set(["0,0"]);
+// A single straight track tile at (0,0): world x/y in [0,128), drivable band y in [24,104].
+const SINGLE_TILE = new Map<string, Tile>([["0,0", { x: 0, y: 0, type: "straight", rotation: 0 }]]);
 
 describe("isOnTrack", () => {
   it("is true inside the tile and false just outside it", () => {
     expect(isOnTrack({ x: 64, y: 64 }, TILE_SIZE, SINGLE_TILE)).toBe(true);
     expect(isOnTrack({ x: 130, y: 64 }, TILE_SIZE, SINGLE_TILE)).toBe(false);
+  });
+
+  it("treats the painted kerb margin of a straight tile as off-track, not just the cell edge", () => {
+    expect(isOnTrack({ x: 64, y: 10 }, TILE_SIZE, SINGLE_TILE)).toBe(false); // in the kerb band
+    expect(isOnTrack({ x: 64, y: 24 }, TILE_SIZE, SINGLE_TILE)).toBe(true); // right at the road's inner edge
+  });
+
+  it("treats a curve tile as a quarter-annulus around its pivot corner, not the full cell", () => {
+    const curveTile = new Map<string, import("@f1track/shared").Tile>([
+      ["0,0", { x: 0, y: 0, type: "curve", rotation: 0 }], // pivot at the tile's top-left corner
+    ]);
+    expect(isOnTrack({ x: 5, y: 5 }, TILE_SIZE, curveTile)).toBe(false); // inside the inner cutout
+    expect(isOnTrack({ x: 127, y: 127 }, TILE_SIZE, curveTile)).toBe(false); // beyond the outer edge
+    expect(isOnTrack({ x: 0, y: 64 }, TILE_SIZE, curveTile)).toBe(true); // mid-band, on the road
+    expect(isOnTrack({ x: 64, y: 64 }, TILE_SIZE, curveTile)).toBe(true); // tile center is always drivable
   });
 });
 

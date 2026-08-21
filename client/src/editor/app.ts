@@ -112,7 +112,7 @@ export function startEditor(): void {
     ctx.save();
     ctx.setTransform(camera.scale, 0, 0, camera.scale, camera.offsetX, camera.offsetY);
     drawEditorGrid(ctx);
-    tileRenderer.drawGrid(ctx, [...state.tiles.values()], nominalGrid);
+    tileRenderer.drawGrid(ctx, [...state.tiles.values()], nominalGrid, state.checkpointCells[0] ?? null);
     drawCheckpoints(ctx, state);
     ctx.restore();
   }

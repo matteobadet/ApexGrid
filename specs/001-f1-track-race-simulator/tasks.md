@@ -77,8 +77,13 @@ un mur.
 - [x] T019 [P] [US1] Implémenter `server/src/simulation/car.ts` : intégration position/vitesse à
       partir de throttle/brake/steer, sans frottement/dérapage
 - [x] T020 [US1] Implémenter `server/src/simulation/collision.ts` : appartenance voiture ↔
-      cellule de piste (modèle de research.md), correction de position/vitesse au contact d'un
-      mur
+      cellule de piste, correction de position/vitesse au contact d'un mur. **Révisé** après
+      test visuel réel avec les vrais sprites (2026-08-22) : la collision par cellule laissait
+      visuellement une voiture rouler sur les bordures peintes comme des murs ; remplacée par une
+      collision précise par tuile (bande roulable pour une ligne droite, quart d'anneau pour un
+      virage — voir research.md, révision). A aussi révélé que `tracks/src/build.ts` associait
+      la mauvaise rotation à chaque orientation de virage, ce qui bloquait une voiture pile à la
+      jonction virage/ligne droite ; corrigé, les 20 circuits fixes + `basic_oval` reconstruits
 - [x] T021 [US1] Implémenter `server/src/simulation/world.ts` : boucle de tick fixe 30Hz,
       applique inputs → physique → collision → progression checkpoint/tour → classement ; timeout
       500ms → commande neutre par voiture

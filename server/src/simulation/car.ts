@@ -1,3 +1,4 @@
+import type { Tile } from "@f1track/shared";
 import type { CarState } from "../types.js";
 import { ACCEL, BRAKE_DECEL, MAX_SPEED, TURN_RATE } from "../config.js";
 import { resolveWallCollision } from "./collision.js";
@@ -36,7 +37,7 @@ export function stepCar(
   car: CarState,
   dtSeconds: number,
   tileSize: number,
-  trackTiles: Set<string>,
+  trackTiles: Map<string, Tile>,
 ): void {
   car.speed += car.throttle * ACCEL * dtSeconds;
   car.speed -= car.brake * BRAKE_DECEL * dtSeconds;

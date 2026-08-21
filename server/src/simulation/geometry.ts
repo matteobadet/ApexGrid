@@ -1,4 +1,4 @@
-import type { Vec2 } from "@f1track/shared";
+import type { Tile, Vec2 } from "@f1track/shared";
 import { isOnTrack } from "./collision.js";
 
 function cross(o: Vec2, a: Vec2, b: Vec2): number {
@@ -27,7 +27,7 @@ export function probeWallDistance(
   position: Vec2,
   directionAngle: number,
   tileSize: number,
-  trackTiles: Set<string>,
+  trackTiles: Map<string, Tile>,
   step: number,
   maxRange: number,
 ): number {

@@ -18,18 +18,33 @@ outillage dédié, complique l'exemple pédagogique) ; WebSocket pour les script
 
 ## Modèle de collision voiture/mur
 
-**Décision**: collision au niveau de la cellule de grille — une voiture (cercle englobant) doit
-rester dans l'union des tuiles marquées "piste" ; on ignore la forme visuelle précise du virage
-dessinée dans chaque tuile.
+**Décision (révisée)**: collision précise à l'intérieur de la tuile, pas seulement au niveau de
+la cellule. Une tuile droite a une bande roulable centrée (marge de 24px de chaque côté sur une
+tuile de 128px, ce qui correspond exactement au sprite) ; une tuile en virage est un quart
+d'anneau (rayon 24 à 104) centré sur le coin de la tuile que sa rotation fait pivoter — voir
+`server/src/simulation/collision.ts` (`isWithinDrivableArea`/`curvePivot`).
 
-**Pourquoi**: Le mandat "physique volontairement simplifiée" (Constitution §IV) autorise cette
-approximation ; une collision polygonale suivant l'arc exact des virages ajouterait de la
-complexité géométrique disproportionnée pour un bénéfice de jeu marginal (personne ne remarque
-qu'on peut couper le coin intérieur d'un virage dans une simulation arcade top-down).
+**Pourquoi (changement par rapport au choix initial)**: la première version utilisait une
+collision purement par cellule (voir "Alternatives rejetées" ci-dessous — c'était alors le choix
+retenu). En testant avec les vrais sprites, une voiture pouvait rouler visuellement sur les
+bordures rouge/blanc peintes comme des murs, ce qui rendait la simplification perceptible et
+trompeuse plutôt qu'anodine. La collision précise reste bon marché à calculer (une comparaison de
+distance ou de bande, pas un vrai polygone quelconque) car les tuiles ne connaissent que deux
+formes (droite, virage) avec des géométries fermées analytiquement — ce n'est donc pas la
+complexité "polygone précis par tuile" initialement écartée.
 
-**Alternatives rejetées**: polygone de piste précis par tuile (rejeté : complexité) ; pas de
-collision du tout puis correction plus tard (rejeté : FR-008/SC-008 sont des exigences dures dès
-la V1).
+**Alternatives rejetées**: collision purement par cellule (choix initial — rejeté après test
+visuel réel, cf. ci-dessus) ; polygone de piste arbitraire par tuile / bitmap de collision
+(rejeté : complexité disproportionnée alors que la géométrie analytique suffit pour deux formes
+de tuile seulement) ; pas de collision du tout puis correction plus tard (rejeté : FR-008/SC-008
+sont des exigences dures dès la V1).
+
+**Piège rencontré**: la rotation d'un virage détermine à la fois son orientation topologique
+(quelles tuiles voisines il relie) et la géométrie de collision (quel coin est le pivot). Une
+mauvaise correspondance entre les deux (voir `tracks/src/build.ts`
+`OPEN_DIRS_TO_ROTATION`) faisait qu'une voiture se retrouvait bloquée exactement à la jonction
+virage/ligne droite — un bug réel détecté en conduisant manuellement sur un circuit, pas par les
+tests automatisés (qui ne vérifiaient que la validité topologique, pas la géométrie de rotation).
 
 ## Gestion des tokens / reconnexion
 

@@ -25,8 +25,11 @@
 - `tiles`: sparse list, only cells that are part of the track. Any `(x,y)` not listed is
   off-track (wall). No duplicate `(x,y)` pairs.
 - `tiles[].type`: `"straight" | "curve"`. `rotation`: `0 | 90 | 180 | 270`, degrees clockwise —
-  **cosmetic only** (selects sprite orientation); collision uses cell membership, not rotation
-  (see research.md).
+  selects both the sprite orientation **and** the drivable sub-area used for collision (a
+  straight's road band, or a curve's pivot corner — see `server/src/simulation/collision.ts` and
+  research.md). Getting a curve's rotation wrong from its actual neighbors produces a tile whose
+  visual connections don't match where cars can actually drive, which reads as the car getting
+  stuck at that tile.
 - `checkpoints`: ordered by `id` starting at 0. `id: 0` is also the start/finish line. Each entry
   is a world-space segment `(x,y)-(x2,y2)` a car must cross, in ascending `id` order, to count a
   lap when it re-crosses `id: 0`.

@@ -10,7 +10,7 @@
   "scripts": {
     "validate": "tsx src/validateAll.ts",
     "gen:sources": "tsx src/generateFixedSources.ts",
-    "build:fixed": "tsx src/build.ts",
+    "build:fixed": "tsx src/buildCli.ts",
     "test": "vitest run"
   },
   "dependencies": {

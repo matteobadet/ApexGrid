@@ -1,6 +1,6 @@
 import type { StateMessage, Track } from "@f1track/shared";
 import { SpectatorClient } from "../net/wsClient.js";
-import { TileRenderer } from "../render/tiles.js";
+import { findFinishCell, TileRenderer, type Cell } from "../render/tiles.js";
 import { CarRenderer, findCarNear } from "../render/cars.js";
 import { fitCamera, screenToWorld, type Camera } from "../render/camera.js";
 import { Hud } from "./hud.js";
@@ -23,6 +23,7 @@ export function startSpectator(): void {
   let latestState: StateMessage | null = null;
   let camera: Camera | null = null;
   let targetedCarId: string | null = null;
+  let finishCell: Cell | null = null;
 
   function resizeCanvas(): void {
     canvas.width = canvas.clientWidth * window.devicePixelRatio;
@@ -34,6 +35,7 @@ export function startSpectator(): void {
   const client = new SpectatorClient(wsUrl(), {
     onTrack: (receivedTrack) => {
       track = receivedTrack;
+      finishCell = findFinishCell(track.grid.tileSize, track.checkpoints.find((c) => c.id === 0));
       resizeCanvas();
     },
     onState: (state) => {
@@ -68,7 +70,7 @@ export function startSpectator(): void {
 
     ctx.save();
     ctx.setTransform(camera.scale, 0, 0, camera.scale, camera.offsetX, camera.offsetY);
-    tileRenderer.drawGrid(ctx, track.tiles, track.grid);
+    tileRenderer.drawGrid(ctx, track.tiles, track.grid, finishCell);
     if (latestState) carRenderer.drawCars(ctx, latestState.cars, targetedCarId);
     ctx.restore();
 

@@ -95,7 +95,7 @@
       "x": 15,
       "y": 0,
       "type": "curve",
-      "rotation": 90
+      "rotation": 270
     },
     {
       "x": 15,
@@ -149,7 +149,7 @@
       "x": 15,
       "y": 9,
       "type": "curve",
-      "rotation": 180
+      "rotation": 0
     },
     {
       "x": 14,
@@ -239,7 +239,7 @@
       "x": 0,
       "y": 9,
       "type": "curve",
-      "rotation": 270
+      "rotation": 90
     },
     {
       "x": 0,
@@ -293,7 +293,7 @@
       "x": 0,
       "y": 0,
       "type": "curve",
-      "rotation": 0
+      "rotation": 180
     }
   ],
   "checkpoints": [

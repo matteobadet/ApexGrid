@@ -42,7 +42,7 @@
 |---|---|---|
 | x, y | integer | coordonnées de cellule dans la grille |
 | type | "straight" \| "curve" | correspond aux sprites `lignedroite`/`virage` |
-| rotation | 0 \| 90 \| 180 \| 270 | orientation du sprite, cosmétique uniquement (voir research.md — collision par cellule) |
+| rotation | 0 \| 90 \| 180 \| 270 | orientation du sprite **et** de la zone roulable pour la collision (voir research.md) |
 
 ## Checkpoint
 

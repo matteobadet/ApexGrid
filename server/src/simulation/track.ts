@@ -1,11 +1,11 @@
 import { readFileSync } from "node:fs";
-import type { Track } from "@f1track/shared";
+import type { Tile, Track } from "@f1track/shared";
 import { validateTrack } from "@f1track/tracks";
 
 export interface LoadedTrack {
   track: Track;
-  /** "x,y" tile-cell keys, for O(1) on-track membership tests (collision.ts). */
-  trackTiles: Set<string>;
+  /** "x,y" tile-cell key -> the tile itself, for O(1) lookup by collision.ts. */
+  trackTiles: Map<string, Tile>;
 }
 
 export function tileKey(x: number, y: number): string {
@@ -25,6 +25,6 @@ export function loadTrack(track: Track): LoadedTrack {
       `Track "${track.id}" failed validation:\n` + result.errors.map((e) => ` - ${e}`).join("\n"),
     );
   }
-  const trackTiles = new Set(track.tiles.map((t) => tileKey(t.x, t.y)));
+  const trackTiles = new Map(track.tiles.map((t) => [tileKey(t.x, t.y), t]));
   return { track, trackTiles };
 }

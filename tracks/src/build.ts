@@ -1,8 +1,4 @@
-import { readFileSync, readdirSync, writeFileSync } from "node:fs";
-import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import type { Checkpoint, StartPosition, Tile, Track } from "@f1track/shared";
-import { validateTrack } from "./validate.js";
 import type { Direction } from "./pathShapes.js";
 
 export interface TrackSource {
@@ -27,13 +23,17 @@ const DELTAS: Record<Direction, Cell> = {
   W: { x: -1, y: 0 },
 };
 
+// Curve rotation = which corner of the tile the road's pivot hugs (see server/simulation/
+// collision.ts curvePivot): 0=top-left (reaches the N and W edges), 90=top-right (N,E),
+// 180=bottom-right (S,E), 270=bottom-left (S,W). Must stay in sync with that function and with
+// the curve sprite's art (client/public/sprites/virage2.png).
 const OPEN_DIRS_TO_ROTATION: Record<string, 0 | 90 | 180 | 270> = {
-  "E,W": 0,
-  "N,S": 90,
-  "E,S": 0,
-  "S,W": 90,
-  "N,W": 180,
-  "E,N": 270,
+  "E,W": 0, // straight, horizontal
+  "N,S": 90, // straight, vertical
+  "N,W": 0, // curve, pivot top-left
+  "E,N": 90, // curve, pivot top-right
+  "E,S": 180, // curve, pivot bottom-right
+  "S,W": 270, // curve, pivot bottom-left
 };
 
 function opposite(dir: Direction): Direction {
@@ -143,42 +143,4 @@ export function buildTrack(source: TrackSource): Track {
     checkpoints,
     startPositions,
   };
-}
-
-// --- CLI: compile every tracks/fixed/*.source.json into its final validated *.json ---
-
-const __dirname = dirname(fileURLToPath(import.meta.url));
-const fixedDir = join(__dirname, "..", "fixed");
-
-function main(): void {
-  const sourceFiles = readdirSync(fixedDir).filter((f) => f.endsWith(".source.json"));
-  let failures = 0;
-
-  for (const file of sourceFiles) {
-    const source = JSON.parse(readFileSync(join(fixedDir, file), "utf-8")) as TrackSource;
-    try {
-      const track = buildTrack(source);
-      const result = validateTrack(track);
-      if (!result.valid) {
-        failures++;
-        console.log(`FAIL ${file}`);
-        for (const err of result.errors) console.log(`     - ${err}`);
-        continue;
-      }
-      const outPath = join(fixedDir, `${source.id}.json`);
-      writeFileSync(outPath, JSON.stringify(track, null, 2) + "\n");
-      console.log(`OK   ${file} -> ${source.id}.json`);
-    } catch (err) {
-      failures++;
-      console.log(`FAIL ${file}`);
-      console.log(`     - ${(err as Error).message}`);
-    }
-  }
-
-  console.log(`\n${sourceFiles.length - failures}/${sourceFiles.length} sources built`);
-  if (failures > 0) process.exit(1);
-}
-
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
-  main();
 }

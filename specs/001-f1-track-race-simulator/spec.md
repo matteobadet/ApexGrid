@@ -271,9 +271,11 @@ que chacun passe le même validateur de boucle fermée que les circuits fixes et
 - "Boucle fermée valide" signifie : un tracé de piste connecté sans embranchement (largeur de
   piste cohérente sur tout le parcours), qui revient à son point de départ, avec une ligne de
   départ/arrivée unique et des checkpoints ordonnés couvrant l'ensemble du tour.
-- La collision voiture/mur peut être approximée au niveau de la cellule de la grille (une voiture
-  reste confinée à l'union des tuiles de piste) plutôt que suivre précisément le tracé visuel
-  dessiné dans chaque tuile — cohérent avec le mandat de physique volontairement simplifiée.
+- La collision voiture/mur suit le tracé roulable réellement peint dans chaque tuile (bande
+  centrale pour une ligne droite, quart d'anneau pour un virage), pas seulement l'appartenance à
+  la cellule — voir `specs/.../research.md` "Modèle de collision voiture/mur" pour la révision de
+  ce choix après test visuel réel. Reste néanmoins volontairement simple : deux formes
+  géométriques analytiques (bande, anneau), pas un polygone ou un bitmap arbitraire par tuile.
 - Les 20 circuits fixes sont conçus individuellement pour leur variété de tracé ; ils ne sont pas
   produits par le générateur procédural du volet 3, qui reste un moteur de génération distinct.
 - L'hébergement final sur VPS OVH accessible depuis Internet est un objectif de déploiement, pas
