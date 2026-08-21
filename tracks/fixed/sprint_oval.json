@@ -1,0 +1,156 @@
+{
+  "id": "sprint_oval",
+  "name": "Sprint Oval",
+  "grid": {
+    "width": 6,
+    "height": 4,
+    "tileSize": 128
+  },
+  "tiles": [
+    {
+      "x": 1,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "curve",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "curve",
+      "rotation": 180
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "type": "curve",
+      "rotation": 270
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "type": "curve",
+      "rotation": 0
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": 0,
+      "x": 192,
+      "y": 0,
+      "x2": 192,
+      "y2": 128
+    },
+    {
+      "id": 1,
+      "x": 576,
+      "y": 0,
+      "x2": 576,
+      "y2": 128
+    },
+    {
+      "id": 2,
+      "x": 640,
+      "y": 320,
+      "x2": 768,
+      "y2": 320
+    },
+    {
+      "id": 3,
+      "x": 448,
+      "y": 384,
+      "x2": 448,
+      "y2": 512
+    },
+    {
+      "id": 4,
+      "x": 0,
+      "y": 448,
+      "x2": 128,
+      "y2": 448
+    }
+  ],
+  "startPositions": [
+    {
+      "x": 192,
+      "y": 64,
+      "angle": 0
+    },
+    {
+      "x": 64,
+      "y": 64,
+      "angle": 0
+    }
+  ]
+}

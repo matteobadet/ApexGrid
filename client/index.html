@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>F1 Track — Spectateur</title>
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: #0d0f14;
+        overflow: hidden;
+        font-family: system-ui, sans-serif;
+      }
+      #app {
+        position: relative;
+        width: 100vw;
+        height: 100vh;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      #hud {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        color: #f4f4f4;
+        background: rgba(10, 12, 18, 0.65);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+        min-width: 180px;
+        pointer-events: none;
+      }
+      #chrono {
+        font-variant-numeric: tabular-nums;
+        font-size: 20px;
+        font-weight: 600;
+        margin-bottom: 8px;
+      }
+      #hud h1 {
+        font-size: 13px;
+        margin: 0 0 6px;
+        opacity: 0.7;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+      }
+      #hud ol {
+        margin: 0;
+        padding-left: 18px;
+      }
+      #hud li.you {
+        color: #ffd166;
+      }
+      #connection-banner {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        text-align: center;
+        padding: 8px;
+        background: #b3261e;
+        color: white;
+        font-size: 13px;
+        display: none;
+      }
+      #connection-banner.visible {
+        display: block;
+      }
+      #hint {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        color: rgba(244, 244, 244, 0.55);
+        font-size: 12px;
+      }
+      #hint a, #editor-toolbar a {
+        color: #8ab4ff;
+        pointer-events: auto;
+      }
+      #editor-toolbar {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        right: 12px;
+        color: #f4f4f4;
+        background: rgba(10, 12, 18, 0.8);
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 13px;
+        display: none;
+        flex-wrap: wrap;
+        gap: 8px 16px;
+        align-items: center;
+      }
+      #editor-toolbar.visible {
+        display: flex;
+      }
+      #editor-toolbar .group {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      #editor-toolbar label {
+        opacity: 0.65;
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.03em;
+        margin-right: 2px;
+      }
+      #editor-toolbar button {
+        background: #1c2030;
+        color: #f4f4f4;
+        border: 1px solid #333a4d;
+        border-radius: 6px;
+        padding: 6px 10px;
+        font-size: 13px;
+        cursor: pointer;
+      }
+      #editor-toolbar button.active {
+        background: #3a5fd9;
+        border-color: #6b8cff;
+      }
+      #editor-toolbar input[type="text"] {
+        background: #1c2030;
+        color: #f4f4f4;
+        border: 1px solid #333a4d;
+        border-radius: 6px;
+        padding: 5px 8px;
+        font-size: 13px;
+        width: 120px;
+      }
+      #editor-status {
+        position: absolute;
+        bottom: 10px;
+        left: 12px;
+        right: 12px;
+        color: #ffd166;
+        font-size: 12px;
+        background: rgba(10, 12, 18, 0.75);
+        padding: 6px 10px;
+        border-radius: 6px;
+        display: none;
+        white-space: pre-wrap;
+      }
+      #editor-status.visible {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app">
+      <div id="connection-banner">Connexion au serveur perdue — nouvelle tentative...</div>
+      <canvas id="track-canvas"></canvas>
+      <div id="hud">
+        <div id="chrono">00:00</div>
+        <h1>Classement</h1>
+        <ol id="standings"></ol>
+      </div>
+      <div id="hint">
+        Cliquez une voiture pour la cibler — cliquez ailleurs pour annuler ·
+        <a href="#editor">Ouvrir l'éditeur de circuits</a>
+      </div>
+
+      <div id="editor-toolbar">
+        <div class="group">
+          <label>Circuit</label>
+          <input type="text" id="editor-name" value="Mon Circuit" />
+        </div>
+        <div class="group">
+          <label>Tuile</label>
+          <button id="tool-straight" data-tool="straight">Ligne droite</button>
+          <button id="tool-curve" data-tool="curve">Virage</button>
+          <button id="tool-rotate">⟳ Rotation</button>
+          <button id="tool-erase" data-tool="erase">Effacer</button>
+          <button id="tool-checkpoint" data-tool="checkpoint">Checkpoint</button>
+        </div>
+        <div class="group">
+          <button id="editor-clear-checkpoints">Vider les checkpoints</button>
+          <button id="editor-clear">Tout effacer</button>
+          <button id="editor-load">Charger…</button>
+          <button id="editor-save">Exporter le circuit</button>
+          <input type="file" id="editor-file-input" accept="application/json" style="display: none" />
+        </div>
+        <div class="group" style="margin-left: auto">
+          <a href="#">← Retour au spectateur</a>
+        </div>
+      </div>
+      <div id="editor-status"></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

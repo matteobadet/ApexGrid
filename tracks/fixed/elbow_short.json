@@ -1,0 +1,187 @@
+{
+  "id": "elbow_short",
+  "name": "Elbow Short",
+  "grid": {
+    "width": 6,
+    "height": 6,
+    "tileSize": 128
+  },
+  "tiles": [
+    {
+      "x": 1,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "curve",
+      "rotation": 90
+    },
+    {
+      "x": 3,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 3,
+      "y": 2,
+      "type": "curve",
+      "rotation": 270
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 5,
+      "y": 2,
+      "type": "curve",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 3,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "curve",
+      "rotation": 180
+    },
+    {
+      "x": 4,
+      "y": 5,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 5,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 5,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 1,
+      "y": 5,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "type": "curve",
+      "rotation": 270
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "type": "curve",
+      "rotation": 0
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": 0,
+      "x": 192,
+      "y": 0,
+      "x2": 192,
+      "y2": 128
+    },
+    {
+      "id": 1,
+      "x": 384,
+      "y": 192,
+      "x2": 512,
+      "y2": 192
+    },
+    {
+      "id": 2,
+      "x": 640,
+      "y": 320,
+      "x2": 768,
+      "y2": 320
+    },
+    {
+      "id": 3,
+      "x": 704,
+      "y": 640,
+      "x2": 704,
+      "y2": 768
+    },
+    {
+      "id": 4,
+      "x": 320,
+      "y": 640,
+      "x2": 320,
+      "y2": 768
+    },
+    {
+      "id": 5,
+      "x": 0,
+      "y": 576,
+      "x2": 128,
+      "y2": 576
+    }
+  ],
+  "startPositions": [
+    {
+      "x": 192,
+      "y": 64,
+      "angle": 0
+    },
+    {
+      "x": 64,
+      "y": 64,
+      "angle": 0
+    }
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "@f1track/tracks",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "main": "src/index.ts",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "validate": "tsx src/validateAll.ts",
+    "gen:sources": "tsx src/generateFixedSources.ts",
+    "build:fixed": "tsx src/build.ts",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@f1track/shared": "*"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3",
+    "tsx": "^4.19.2",
+    "vitest": "^2.1.5",
+    "@types/node": "^22.9.0"
+  }
+}

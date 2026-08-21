@@ -1,0 +1,261 @@
+{
+  "id": "hook_turn_flip",
+  "name": "Hook Turn Flip",
+  "grid": {
+    "width": 10,
+    "height": 7,
+    "tileSize": 128
+  },
+  "tiles": [
+    {
+      "x": 8,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "curve",
+      "rotation": 0
+    },
+    {
+      "x": 4,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 4,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 4,
+      "y": 3,
+      "type": "curve",
+      "rotation": 180
+    },
+    {
+      "x": 3,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 1,
+      "y": 3,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "type": "curve",
+      "rotation": 0
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 5,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 6,
+      "type": "curve",
+      "rotation": 270
+    },
+    {
+      "x": 1,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 4,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 6,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 7,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 8,
+      "y": 6,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 9,
+      "y": 6,
+      "type": "curve",
+      "rotation": 180
+    },
+    {
+      "x": 9,
+      "y": 5,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 9,
+      "y": 4,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 9,
+      "y": 3,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 9,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 9,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "type": "curve",
+      "rotation": 90
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": 0,
+      "x": 1088,
+      "y": 0,
+      "x2": 1088,
+      "y2": 128
+    },
+    {
+      "id": 1,
+      "x": 704,
+      "y": 0,
+      "x2": 704,
+      "y2": 128
+    },
+    {
+      "id": 2,
+      "x": 512,
+      "y": 320,
+      "x2": 640,
+      "y2": 320
+    },
+    {
+      "id": 3,
+      "x": 320,
+      "y": 384,
+      "x2": 320,
+      "y2": 512
+    },
+    {
+      "id": 4,
+      "x": 0,
+      "y": 576,
+      "x2": 128,
+      "y2": 576
+    },
+    {
+      "id": 5,
+      "x": 192,
+      "y": 768,
+      "x2": 192,
+      "y2": 896
+    },
+    {
+      "id": 6,
+      "x": 576,
+      "y": 768,
+      "x2": 576,
+      "y2": 896
+    },
+    {
+      "id": 7,
+      "x": 960,
+      "y": 768,
+      "x2": 960,
+      "y2": 896
+    }
+  ],
+  "startPositions": [
+    {
+      "x": 1088,
+      "y": 64,
+      "angle": 3.141592653589793
+    },
+    {
+      "x": 1216,
+      "y": 64,
+      "angle": 3.141592653589793
+    }
+  ]
+}

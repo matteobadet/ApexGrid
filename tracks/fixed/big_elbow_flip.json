@@ -1,0 +1,309 @@
+{
+  "id": "big_elbow_flip",
+  "name": "Big Elbow Flip",
+  "grid": {
+    "width": 12,
+    "height": 9,
+    "tileSize": 128
+  },
+  "tiles": [
+    {
+      "x": 10,
+      "y": 8,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 9,
+      "y": 8,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 8,
+      "y": 8,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 7,
+      "y": 8,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 6,
+      "y": 8,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 5,
+      "y": 8,
+      "type": "curve",
+      "rotation": 270
+    },
+    {
+      "x": 5,
+      "y": 7,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 6,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 5,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 5,
+      "y": 4,
+      "type": "curve",
+      "rotation": 90
+    },
+    {
+      "x": 4,
+      "y": 4,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 4,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 4,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 1,
+      "y": 4,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 0,
+      "y": 4,
+      "type": "curve",
+      "rotation": 270
+    },
+    {
+      "x": 0,
+      "y": 3,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 0,
+      "y": 0,
+      "type": "curve",
+      "rotation": 0
+    },
+    {
+      "x": 1,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 2,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 3,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 4,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 5,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 6,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 7,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 8,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 9,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 10,
+      "y": 0,
+      "type": "straight",
+      "rotation": 0
+    },
+    {
+      "x": 11,
+      "y": 0,
+      "type": "curve",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 1,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 2,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 3,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 4,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 5,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 6,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 7,
+      "type": "straight",
+      "rotation": 90
+    },
+    {
+      "x": 11,
+      "y": 8,
+      "type": "curve",
+      "rotation": 180
+    }
+  ],
+  "checkpoints": [
+    {
+      "id": 0,
+      "x": 1344,
+      "y": 1024,
+      "x2": 1344,
+      "y2": 1152
+    },
+    {
+      "id": 1,
+      "x": 832,
+      "y": 1024,
+      "x2": 832,
+      "y2": 1152
+    },
+    {
+      "id": 2,
+      "x": 640,
+      "y": 704,
+      "x2": 768,
+      "y2": 704
+    },
+    {
+      "id": 3,
+      "x": 320,
+      "y": 512,
+      "x2": 320,
+      "y2": 640
+    },
+    {
+      "id": 4,
+      "x": 0,
+      "y": 320,
+      "x2": 128,
+      "y2": 320
+    },
+    {
+      "id": 5,
+      "x": 320,
+      "y": 0,
+      "x2": 320,
+      "y2": 128
+    },
+    {
+      "id": 6,
+      "x": 832,
+      "y": 0,
+      "x2": 832,
+      "y2": 128
+    },
+    {
+      "id": 7,
+      "x": 1344,
+      "y": 0,
+      "x2": 1344,
+      "y2": 128
+    }
+  ],
+  "startPositions": [
+    {
+      "x": 1344,
+      "y": 1088,
+      "angle": 3.141592653589793
+    },
+    {
+      "x": 1472,
+      "y": 1088,
+      "angle": 3.141592653589793
+    }
+  ]
+}

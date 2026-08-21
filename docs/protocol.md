@@ -1,0 +1,166 @@
+# F1 Track — Network Protocol
+
+This document is the complete, standalone reference for writing a driver script. You do not need
+to read the server's source code — everything your script needs to send and expect to receive is
+described here.
+
+There are two independent connections:
+
+1. **Driver script → server**: raw TCP socket. This is how you control a car. One connection =
+   one car.
+2. **Spectator → server**: WebSocket, read-only. This is for building a viewer/dashboard, not for
+   driving. It is documented at the end of this file for completeness.
+
+## 1. Transport & framing
+
+- Connect a plain TCP socket to the server's driver port (default **7878**).
+- Every message, in both directions, is exactly **one JSON object per line**, UTF-8 encoded,
+  terminated by a single `\n` (newline) character. This is sometimes called NDJSON.
+- There is no other framing: no length prefix, no binary header. Any text-capable TCP client in
+  any language can speak this protocol.
+- Unknown fields in a message you receive should be ignored (the protocol may grow new optional
+  fields over time without breaking existing scripts).
+
+## 2. Handshake
+
+The first line your script sends **must** be a `hello` message with the name you want your car to
+display:
+
+```json
+{"type":"hello","carName":"Scuderia Bot"}
+```
+
+The server responds with `welcome`:
+
+```json
+{"type":"welcome","carId":"car_7f3a","token":"9f1c2a3b-...","tickRate":30,"trackId":"basic_oval"}
+```
+
+- `carId` identifies your car internally.
+- `token` is your session key. **You must include it in every message you send from now on.**
+  There is no separate login/account system — the token is the only thing that proves a message
+  belongs to your car.
+- `tickRate` is the server's simulation rate in Hz (how often physics/telemetry update).
+- `trackId` is the circuit currently loaded.
+
+### Reconnecting
+
+If your script's TCP connection drops (network hiccup, restart, etc.), you can reconnect and
+resume the *same* car — same position, same lap count, same checkpoint progress — by sending
+`hello` again with your previous token:
+
+```json
+{"type":"hello","carName":"Scuderia Bot","token":"9f1c2a3b-..."}
+```
+
+If the token is still valid, `welcome` comes back with the same `carId`. If it has expired (the
+reconnection window is limited — don't wait too long), you'll get a fresh `carId`/`token` and your
+car restarts as new.
+
+## 3. Driving: sending `input`
+
+At any point after `welcome`, send `input` messages to control your car:
+
+```json
+{"type":"input","token":"9f1c2a3b-...","throttle":0.8,"brake":0.0,"steer":-0.3}
+```
+
+| Field      | Range   | Meaning                                      |
+|------------|---------|-----------------------------------------------|
+| `throttle` | 0 to 1  | how hard you're accelerating                  |
+| `brake`    | 0 to 1  | how hard you're braking                       |
+| `steer`    | -1 to 1 | negative = steer left, positive = steer right |
+
+**Important details:**
+
+- The server only ever applies the **last** `input` it received before each simulation tick.
+  There is no queue — sending 10 inputs between two ticks has the same effect as sending 1.
+- **Rate limit**: don't send more than ~60 messages per second on this connection. Anything past
+  that is silently dropped; repeatedly hitting the limit gets you disconnected. In practice,
+  sending one `input` per tick (matching `tickRate`, i.e. ~30/s) is more than enough — there's no
+  benefit to sending faster.
+- **Timeout**: if the server hasn't received a valid `input` from you in the last 500ms, it
+  automatically applies a neutral command (`throttle=0, brake=0, steer=0`) to your car until you
+  send a new one. Your car won't run away on its own if your script stalls, but it also won't
+  brake or steer for you — send inputs regularly.
+
+## 4. Reading `telemetry`
+
+Every simulation tick, the server sends you a `telemetry` message with everything you need to
+decide your next move:
+
+```json
+{
+  "type": "telemetry",
+  "tick": 12345,
+  "you": {
+    "carId": "car_7f3a",
+    "position": {"x": 120.4, "y": 88.2},
+    "velocity": {"x": 3.1, "y": 0.4},
+    "speed": 12.3,
+    "angle": 1.57,
+    "lap": 2,
+    "lapProgress": 0.42,
+    "distanceToLeftWall": 4.2,
+    "distanceToRightWall": 3.8,
+    "nextCheckpoints": [
+      {"id": 5, "position": {"x": 140, "y": 90}},
+      {"id": 6, "position": {"x": 160, "y": 95}}
+    ],
+    "rank": 1
+  },
+  "cars": [
+    {"carId": "car_2b", "carName": "Rival", "position": {"x": 90, "y": 60}, "angle": 0.2, "lap": 2, "rank": 2}
+  ],
+  "raceState": "running"
+}
+```
+
+- `you` is your own car's full state. `angle` is in radians (0 = facing +x, increasing
+  clockwise in screen coordinates). `nextCheckpoints` gives you the checkpoint(s) you need to
+  reach next, in order — steering toward `nextCheckpoints[0].position` is the simplest way to
+  follow the track.
+- `cars` lists every *other* car currently racing (not you), with a smaller set of fields.
+- `raceState` is `"waiting"`, `"running"`, or `"finished"`.
+
+A basic strategy — full throttle, steer toward `nextCheckpoints[0]` — is enough to complete laps
+on a simple circuit. See [`examples/drivers/python/basic_driver.py`](../examples/drivers/python/basic_driver.py)
+for a working implementation of exactly that.
+
+## 5. Errors
+
+The server may send you an `error` message instead of (or in addition to) normal traffic:
+
+```json
+{"type":"error","code":"RATE_LIMIT","message":"too many messages, disconnecting"}
+```
+
+| Code          | Meaning                                                        |
+|---------------|------------------------------------------------------------------|
+| `RATE_LIMIT`  | You exceeded the message rate limit; the connection is closing. |
+| `BAD_TOKEN`   | An `input` was sent with an unknown/expired token.               |
+| `BAD_MESSAGE` | A line couldn't be parsed (bad JSON, unknown `type`, missing field). Non-fatal — fix and keep sending. |
+
+## 6. Spectator connection (read-only, WebSocket)
+
+If you're building a viewer instead of a driver script, connect a WebSocket to the server's
+spectator port (default **7879**) instead of the TCP port above. This connection is read-only:
+anything you send to it is ignored.
+
+On connect, you get the full circuit once:
+
+```json
+{"type":"track","track": { "id": "basic_oval", "name": "Basic Oval", "grid": {"...": "..."}, "tiles": ["..."], "checkpoints": ["..."], "startPositions": ["..."] }}
+```
+
+Then, periodically, the live race state:
+
+```json
+{"type":"state","tick":12345,"cars":[{"carId":"car_7f3a","carName":"Scuderia Bot","position":{"x":120.4,"y":88.2},"angle":1.57,"lap":2,"rank":1}],"raceState":"running"}
+```
+
+## 7. Coordinates
+
+All positions are in world pixels, matching the circuit's `grid.tileSize` (128px per tile in the
+tracks shipped with this project). Origin `(0,0)` is the top-left corner of the grid; `x`
+increases to the right, `y` increases downward.
