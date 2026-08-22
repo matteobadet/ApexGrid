@@ -8,7 +8,18 @@ import { ControlPanel } from "./controls.js";
 
 function wsUrl(): string {
   const params = new URLSearchParams(window.location.search);
-  return params.get("ws") ?? `ws://${window.location.hostname}:7879`;
+  const override = params.get("ws");
+  if (override) return override;
+
+  const { hostname, protocol, host } = window.location;
+  const isLocal = hostname === "localhost" || hostname === "127.0.0.1";
+  if (isLocal) return `ws://${hostname}:7879`;
+
+  // Behind a reverse proxy (production), the driver TCP port is exposed directly but the
+  // spectator WS is routed through the same host/port via an ingress path to avoid mixed-content
+  // blocking (a https:// page cannot open a plain ws:// connection).
+  const wsProtocol = protocol === "https:" ? "wss:" : "ws:";
+  return `${wsProtocol}//${host}/ws`;
 }
 
 export function startSpectator(): void {

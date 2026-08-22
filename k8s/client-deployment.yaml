@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apexgrid-client
+  namespace: apexgrid
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: apexgrid-client
+  template:
+    metadata:
+      labels:
+        app: apexgrid-client
+    spec:
+      containers:
+        - name: apexgrid-client
+          image: ghcr.io/matteobadet/apexgrid-client:latest
+          ports:
+            - containerPort: 80
+          resources:
+            requests:
+              cpu: 25m
+              memory: 32Mi
+            limits:
+              cpu: 150m
+              memory: 128Mi
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 2
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 20

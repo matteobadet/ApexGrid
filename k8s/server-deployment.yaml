@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: apexgrid-server
+  namespace: apexgrid
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: apexgrid-server
+  template:
+    metadata:
+      labels:
+        app: apexgrid-server
+    spec:
+      containers:
+        - name: apexgrid-server
+          image: ghcr.io/matteobadet/apexgrid-server:latest
+          ports:
+            - name: driver-tcp
+              containerPort: 7878
+            - name: spectator-ws
+              containerPort: 7879
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 256Mi
+          readinessProbe:
+            tcpSocket:
+              port: 7878
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: 7878
+            initialDelaySeconds: 5
+            periodSeconds: 20

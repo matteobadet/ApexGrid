@@ -1,0 +1,69 @@
+name: Deploy
+
+on:
+  push:
+    branches: [master]
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Log in to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push server image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.server
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/apexgrid-server:latest
+            ghcr.io/${{ github.repository_owner }}/apexgrid-server:${{ github.sha }}
+
+      - name: Build and push client image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: Dockerfile.client
+          push: true
+          tags: |
+            ghcr.io/${{ github.repository_owner }}/apexgrid-client:latest
+            ghcr.io/${{ github.repository_owner }}/apexgrid-client:${{ github.sha }}
+
+      - name: Set up kubectl
+        uses: azure/setup-kubectl@v4
+
+      - name: Configure kubeconfig
+        run: |
+          mkdir -p "$HOME/.kube"
+          echo "${{ secrets.KUBE_CONFIG }}" | base64 -d > "$HOME/.kube/config"
+
+      - name: Pin image tags for this deploy
+        run: |
+          sed -i "s|apexgrid-server:latest|apexgrid-server:${{ github.sha }}|" k8s/server-deployment.yaml
+          sed -i "s|apexgrid-client:latest|apexgrid-client:${{ github.sha }}|" k8s/client-deployment.yaml
+
+      - name: Apply manifests
+        run: |
+          kubectl apply -f k8s/namespace.yaml
+          kubectl apply -f k8s/server-deployment.yaml
+          kubectl apply -f k8s/server-service-ws.yaml
+          kubectl apply -f k8s/server-service-tcp.yaml
+          kubectl apply -f k8s/client-deployment.yaml
+          kubectl apply -f k8s/client-service.yaml
+          kubectl apply -f k8s/ingress.yaml
+
+      - name: Wait for rollout
+        run: |
+          kubectl rollout status deployment/apexgrid-server -n apexgrid
+          kubectl rollout status deployment/apexgrid-client -n apexgrid

@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: apexgrid-server-ws
+  namespace: apexgrid
+spec:
+  selector:
+    app: apexgrid-server
+  ports:
+    - port: 7879
+      targetPort: 7879

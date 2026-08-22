@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: apexgrid-client
+  namespace: apexgrid
+spec:
+  selector:
+    app: apexgrid-client
+  ports:
+    - port: 80
+      targetPort: 80
