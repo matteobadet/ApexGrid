@@ -4,7 +4,7 @@
   "title": "Track",
   "description": "F1 Track circuit file — a tile grid + metadata. See specs/001-f1-track-race-simulator/contracts/track-schema.md for the full validation rules (closed loop, checkpoint order, etc.) enforced by tracks/src/validate.ts, which this schema does not express.",
   "type": "object",
-  "required": ["id", "name", "grid", "tiles", "checkpoints", "startPositions"],
+  "required": ["id", "name", "grid", "tiles", "checkpoints", "startPosition"],
   "additionalProperties": false,
   "properties": {
     "id": { "type": "string", "pattern": "^[a-z0-9_]+$" },
@@ -50,18 +50,15 @@
         }
       }
     },
-    "startPositions": {
-      "type": "array",
-      "minItems": 1,
-      "items": {
-        "type": "object",
-        "required": ["x", "y", "angle"],
-        "additionalProperties": false,
-        "properties": {
-          "x": { "type": "number" },
-          "y": { "type": "number" },
-          "angle": { "type": "number" }
-        }
+    "startPosition": {
+      "description": "Every car starts here, at the same position and heading — no staggered grid.",
+      "type": "object",
+      "required": ["x", "y", "angle"],
+      "additionalProperties": false,
+      "properties": {
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "angle": { "type": "number" }
       }
     }
   }

@@ -19,7 +19,7 @@ function baseTrack(overrides: Partial<Track> = {}): Track {
       { id: 0, x: 0, y: 64, x2: 128, y2: 64 },
       { id: 1, x: 128, y: 192, x2: 256, y2: 192 },
     ],
-    startPositions: [{ x: 64, y: 64, angle: 0 }],
+    startPosition: { x: 64, y: 64, angle: 0 },
     ...overrides,
   };
 }

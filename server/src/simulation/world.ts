@@ -33,7 +33,6 @@ export class World {
   readonly cars = new Map<string, CarState>();
   tick = 0;
   raceState: RaceState = "running";
-  private nextStartSlot = 0;
 
   constructor(loadedTrack: LoadedTrack) {
     this.loadedTrack = loadedTrack;
@@ -43,15 +42,8 @@ export class World {
     return this.loadedTrack.track;
   }
 
-  private nextStart(): { x: number; y: number; angle: number } {
-    const starts = this.track.startPositions;
-    const start = starts[this.nextStartSlot % starts.length];
-    this.nextStartSlot++;
-    return start;
-  }
-
   addCar(carId: string, carName: string): CarState {
-    const car = createCar(carId, carName, this.nextStart(), this.track.checkpoints.length);
+    const car = createCar(carId, carName, this.track.startPosition, this.track.checkpoints.length);
     this.cars.set(carId, car);
     return car;
   }
@@ -77,9 +69,8 @@ export class World {
   /** Admin control: freezes the simulation and resets every car back to the grid. */
   stopRace(): void {
     this.raceState = "waiting";
-    this.nextStartSlot = 0;
     for (const car of this.cars.values()) {
-      resetCarToStart(car, this.nextStart(), this.track.checkpoints.length);
+      resetCarToStart(car, this.track.startPosition, this.track.checkpoints.length);
     }
   }
 
@@ -91,9 +82,8 @@ export class World {
   selectTrack(loadedTrack: LoadedTrack): void {
     this.loadedTrack = loadedTrack;
     this.raceState = "waiting";
-    this.nextStartSlot = 0;
     for (const car of this.cars.values()) {
-      resetCarToStart(car, this.nextStart(), this.track.checkpoints.length);
+      resetCarToStart(car, this.track.startPosition, this.track.checkpoints.length);
     }
   }
 
@@ -172,30 +162,23 @@ export class World {
 
     const tileSize = this.track.grid.tileSize;
     const trackTiles = this.loadedTrack.trackTiles;
+    const probe = (angleOffset: number): number =>
+      probeWallDistance(car.position, car.angle + angleOffset, tileSize, trackTiles, WALL_PROBE_STEP, WALL_PROBE_MAX_RANGE);
+
     const you: YouTelemetry = {
       carId: car.carId,
       position: car.position,
       velocity: car.velocity,
       speed: car.speed,
+      acceleration: car.acceleration,
       angle: car.angle,
       lap: car.lap,
       lapProgress: (car.nextCheckpointIndex === 0 ? n : car.nextCheckpointIndex) / n,
-      distanceToLeftWall: probeWallDistance(
-        car.position,
-        car.angle - Math.PI / 2,
-        tileSize,
-        trackTiles,
-        WALL_PROBE_STEP,
-        WALL_PROBE_MAX_RANGE,
-      ),
-      distanceToRightWall: probeWallDistance(
-        car.position,
-        car.angle + Math.PI / 2,
-        tileSize,
-        trackTiles,
-        WALL_PROBE_STEP,
-        WALL_PROBE_MAX_RANGE,
-      ),
+      distanceAhead: probe(0),
+      distanceAheadLeft: probe(-Math.PI / 4),
+      distanceAheadRight: probe(Math.PI / 4),
+      distanceLeft: probe(-Math.PI / 2),
+      distanceRight: probe(Math.PI / 2),
       nextCheckpoints,
       rank: car.rank,
     };

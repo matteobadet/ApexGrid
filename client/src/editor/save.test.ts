@@ -17,7 +17,7 @@ describe("exportTrack", () => {
     const result = exportTrack(buildValidLoop(), "test_loop", "Test Loop");
     expect(result.errors).toEqual([]);
     expect(result.track?.checkpoints).toHaveLength(1);
-    expect(result.track?.startPositions.length).toBeGreaterThan(0);
+    expect(result.track?.startPosition).toBeDefined();
   });
 
   it("rejects an empty board", () => {

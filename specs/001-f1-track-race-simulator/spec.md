@@ -192,8 +192,9 @@ que chacun passe le même validateur de boucle fermée que les circuits fixes et
 - **FR-011**: Le système DOIT accepter plusieurs scripts connectés simultanément, chacun pilotant
   sa propre voiture, courant ensemble sur le même circuit.
 - **FR-012**: Le système DOIT diffuser à chaque script pilote, à chaque tick, une télémétrie
-  incluant a minima : position, vitesse, angle, tour courant, distance aux bords de piste,
-  prochains checkpoints, et classement.
+  incluant a minima : position, vitesse, accélération courante, angle, tour courant, distance aux
+  murs dans 5 directions relatives au cap de la voiture (devant, diagonale gauche, diagonale
+  droite, gauche, droite), prochains checkpoints, et classement.
 - **FR-013**: Le système DOIT exposer un flux WebSocket en lecture seule pour un client
   spectateur, sans permettre à ce client d'influencer la simulation.
 - **FR-014**: Le client d'affichage DOIT permettre de cibler une voiture ; les voitures non
@@ -234,8 +235,8 @@ que chacun passe le même validateur de boucle fermée que les circuits fixes et
 - **Session de script pilote**: connexion TCP active ou reconnectable d'un script, identifiée par
   un token, un nom de voiture affiché, et un état de rate-limiting/dernier input reçu.
 - **Circuit (Track)**: grille de tuiles + métadonnées (nom, dimensions, checkpoints ordonnés,
-  ligne de départ/arrivée, positions de départ), stockée en fichier plat, quelle que soit son
-  origine (fixe, éditeur, générateur).
+  ligne de départ/arrivée, position de départ unique partagée par toutes les voitures), stockée
+  en fichier plat, quelle que soit son origine (fixe, éditeur, générateur).
 - **Tuile (Tile)**: cellule de la grille du circuit, typée (route droite, virage, etc.) avec une
   orientation, portant l'information "piste" ou "hors piste" utilisée pour la collision.
 - **Checkpoint**: point de passage ordonné d'un circuit ; le premier constitue aussi la ligne de

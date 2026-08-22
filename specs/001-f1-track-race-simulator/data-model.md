@@ -34,7 +34,7 @@
 | grid | {width, height, tileSize} | tileSize = 128 (aligné sprites existants) |
 | tiles | Tile[] | liste creuse, uniquement les cellules "piste" |
 | checkpoints | Checkpoint[] | ordonnés, id 0 = ligne départ/arrivée |
-| startPositions | {x,y,angle}[] | grille de départ, une entrée par voiture possible |
+| startPosition | {x,y,angle} | point de départ unique — toutes les voitures y démarrent |
 
 ## Tile
 

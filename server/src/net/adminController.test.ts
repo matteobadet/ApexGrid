@@ -19,7 +19,7 @@ const TRACK: Track = {
     { x: 0, y: 1, type: "curve", rotation: 270 },
   ],
   checkpoints: [{ id: 0, x: 64, y: 0, x2: 64, y2: 128 }],
-  startPositions: [{ x: 64, y: 64, angle: 0 }],
+  startPosition: { x: 64, y: 64, angle: 0 },
 };
 
 describe("AdminController", () => {

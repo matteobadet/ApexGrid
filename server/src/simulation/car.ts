@@ -15,6 +15,7 @@ export function createCar(
     position: { x: 0, y: 0 },
     velocity: { x: 0, y: 0 },
     speed: 0,
+    acceleration: 0,
     angle: 0,
     throttle: 0,
     brake: 0,
@@ -40,6 +41,7 @@ export function resetCarToStart(
   car.position = { x: start.x, y: start.y };
   car.velocity = { x: 0, y: 0 };
   car.speed = 0;
+  car.acceleration = 0;
   car.angle = start.angle;
   car.throttle = 0;
   car.brake = 0;
@@ -63,6 +65,8 @@ export function stepCar(
   tileSize: number,
   trackTiles: Map<string, Tile>,
 ): void {
+  const previousSpeed = car.speed;
+
   car.speed += car.throttle * ACCEL * dtSeconds;
   car.speed -= car.brake * BRAKE_DECEL * dtSeconds;
   car.speed = Math.max(0, Math.min(MAX_SPEED, car.speed));
@@ -80,6 +84,8 @@ export function stepCar(
   if (resolution.blocked) {
     car.speed = 0;
   }
+
+  car.acceleration = (car.speed - previousSpeed) / dtSeconds;
 
   car.velocity = {
     x: Math.cos(car.angle) * car.speed,

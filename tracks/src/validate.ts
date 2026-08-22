@@ -150,21 +150,14 @@ export function validateTrack(track: Track): ValidationResult {
   }
   if (errors.length > 0) return { valid: false, errors };
 
-  // Rule: at least one start position, adjacent to (or on) the start/finish tile.
-  if (track.startPositions.length < 1) {
-    errors.push("track has no start positions");
-    return { valid: false, errors };
-  }
+  // Rule: the (single) start position must be on or adjacent to the start/finish tile.
   const zeroTileXY = zeroCell.split(",").map(Number) as [number, number];
-  for (const sp of track.startPositions) {
-    const spTileX = Math.floor(sp.x / tileSize);
-    const spTileY = Math.floor(sp.y / tileSize);
-    const dist = Math.max(Math.abs(spTileX - zeroTileXY[0]), Math.abs(spTileY - zeroTileXY[1]));
-    if (dist > 1) {
-      errors.push(
-        `start position (${sp.x},${sp.y}) is too far from the start/finish line (checkpoint 0)`,
-      );
-    }
+  const sp = track.startPosition;
+  const spTileX = Math.floor(sp.x / tileSize);
+  const spTileY = Math.floor(sp.y / tileSize);
+  const dist = Math.max(Math.abs(spTileX - zeroTileXY[0]), Math.abs(spTileY - zeroTileXY[1]));
+  if (dist > 1) {
+    errors.push(`start position (${sp.x},${sp.y}) is too far from the start/finish line (checkpoint 0)`);
   }
 
   return { valid: errors.length === 0, errors };

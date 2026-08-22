@@ -34,5 +34,6 @@ export interface Track {
   grid: TrackGrid;
   tiles: Tile[];
   checkpoints: Checkpoint[];
-  startPositions: StartPosition[];
+  /** Every car starts here, at the same position and heading — no staggered grid. */
+  startPosition: StartPosition;
 }

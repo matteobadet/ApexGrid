@@ -33,7 +33,16 @@ display:
 The server responds with `welcome`:
 
 ```json
-{"type":"welcome","carId":"car_7f3a","token":"9f1c2a3b-...","tickRate":30,"trackId":"basic_oval"}
+{
+  "type": "welcome",
+  "carId": "car_7f3a",
+  "token": "9f1c2a3b-...",
+  "tickRate": 30,
+  "trackId": "basic_oval",
+  "maxSpeed": 220,
+  "accelRate": 300,
+  "brakeRate": 400
+}
 ```
 
 - `carId` identifies your car internally.
@@ -42,6 +51,9 @@ The server responds with `welcome`:
   belongs to your car.
 - `tickRate` is the server's simulation rate in Hz (how often physics/telemetry update).
 - `trackId` is the circuit currently loaded.
+- `maxSpeed` (px/s), `accelRate` (px/s² gained per tick at full throttle) and `brakeRate` (px/s²
+  lost per tick at full brake) describe your car's physical limits — e.g. `maxSpeed / accelRate`
+  tells you roughly how many seconds it takes to reach top speed from a stop.
 
 ### Reconnecting
 
@@ -98,11 +110,15 @@ decide your next move:
     "position": {"x": 120.4, "y": 88.2},
     "velocity": {"x": 3.1, "y": 0.4},
     "speed": 12.3,
+    "acceleration": 45.0,
     "angle": 1.57,
     "lap": 2,
     "lapProgress": 0.42,
-    "distanceToLeftWall": 4.2,
-    "distanceToRightWall": 3.8,
+    "distanceAhead": 96.0,
+    "distanceAheadLeft": 140.2,
+    "distanceAheadRight": 52.7,
+    "distanceLeft": 30.1,
+    "distanceRight": 28.9,
     "nextCheckpoints": [
       {"id": 5, "position": {"x": 140, "y": 90}},
       {"id": 6, "position": {"x": 160, "y": 95}}
@@ -120,6 +136,15 @@ decide your next move:
   clockwise in screen coordinates). `nextCheckpoints` gives you the checkpoint(s) you need to
   reach next, in order — steering toward `nextCheckpoints[0].position` is the simplest way to
   follow the track.
+- `acceleration` (px/s²) is how fast `speed` is currently changing: positive while gaining speed,
+  negative while braking or (after a wall impact) being forced to a stop, `0` while coasting at a
+  steady speed (there's no friction — see Constitution IV — so `throttle=brake=0` holds speed,
+  it doesn't decay it).
+- `distanceAhead`, `distanceAheadLeft`, `distanceAheadRight`, `distanceLeft` and `distanceRight`
+  (px) are how far the nearest wall is in each direction relative to your car's current heading:
+  straight ahead, 45° to each side, and directly to each side. Use these to react to an upcoming
+  wall/turn before you're already on top of it — `distanceAhead` shrinking fast is your cue to
+  brake or turn.
 - `cars` lists every *other* car currently racing (not you), with a smaller set of fields.
 - `raceState` is `"waiting"`, `"running"`, `"paused"`, or `"finished"`. Physics only advance
   while `"running"` — your car sits exactly still (and `tick` stops incrementing) whenever an
@@ -151,7 +176,7 @@ spectator port (default **7879**) instead of the TCP port above.
 On connect, you get the full circuit once:
 
 ```json
-{"type":"track","track": { "id": "basic_oval", "name": "Basic Oval", "grid": {"...": "..."}, "tiles": ["..."], "checkpoints": ["..."], "startPositions": ["..."] }}
+{"type":"track","track": { "id": "basic_oval", "name": "Basic Oval", "grid": {"...": "..."}, "tiles": ["..."], "checkpoints": ["..."], "startPosition": {"...": "..."} }}
 ```
 You also get a fresh `track` message any time the active circuit changes (see admin commands
 below) — not just on your own connect.

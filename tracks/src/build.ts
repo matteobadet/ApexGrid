@@ -110,11 +110,29 @@ export function buildTrack(source: TrackSource): Track {
   const count = Math.max(2, Math.min(desired, Math.floor(n / 3)));
   const spacing = Math.floor(n / count);
 
+  // A checkpoint's line is a straight cut across the tile, based on the direction of travel at
+  // that point. That only reliably intersects a car's actual path if the tile is a straight —
+  // a curve tile's drivable area is a quarter-annulus, and a car that isn't aiming for this
+  // exact point (e.g. a wall-following script, see examples/) can follow the curve without ever
+  // crossing a straight-line cut placed assuming linear travel. So every checkpoint — not just
+  // id 0 — is snapped forward to the next straight tile. See research.md.
+  const isStraightAt = (i: number): boolean => incomingDir(i % n) === outgoingDir(i % n);
+
   const checkpoints: Checkpoint[] = [];
+  let previousIdx = -1;
   for (let id = 0; id < count; id++) {
-    const idx = id * spacing;
-    const cell = normalized[idx];
-    const out = outgoingDir(idx);
+    let idx = id === 0 ? 0 : Math.max(id * spacing, previousIdx + 1);
+    while (!isStraightAt(idx)) {
+      idx++;
+      if (idx - id * spacing > n) {
+        throw new Error(`track "${source.id}": no straight tile available to place checkpoint ${id}`);
+      }
+    }
+    previousIdx = idx;
+
+    const wrapped = idx % n;
+    const cell = normalized[wrapped];
+    const out = outgoingDir(wrapped);
     const wx = cell.x * tileSize;
     const wy = cell.y * tileSize;
     const checkpoint: Checkpoint =
@@ -127,13 +145,15 @@ export function buildTrack(source: TrackSource): Track {
   const startAngleOf = (dir: Direction): number =>
     ({ E: 0, S: Math.PI / 2, W: Math.PI, N: -Math.PI / 2 })[dir];
 
+  // Every car starts at the exact same spot (cell 0, on the start/finish line) — no staggered
+  // grid; see specs/.../research.md for why a shared start was chosen over per-car slots.
   const startCell0 = normalized[0];
-  const startCellLast = normalized[n - 1];
   const angle = startAngleOf(outgoingDir(0));
-  const startPositions: StartPosition[] = [
-    { x: startCell0.x * tileSize + tileSize / 2, y: startCell0.y * tileSize + tileSize / 2, angle },
-    { x: startCellLast.x * tileSize + tileSize / 2, y: startCellLast.y * tileSize + tileSize / 2, angle },
-  ];
+  const startPosition: StartPosition = {
+    x: startCell0.x * tileSize + tileSize / 2,
+    y: startCell0.y * tileSize + tileSize / 2,
+    angle,
+  };
 
   return {
     id: source.id,
@@ -141,6 +161,6 @@ export function buildTrack(source: TrackSource): Track {
     grid: { width, height, tileSize },
     tiles,
     checkpoints,
-    startPositions,
+    startPosition,
   };
 }

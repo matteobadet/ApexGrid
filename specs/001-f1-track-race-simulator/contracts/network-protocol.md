@@ -23,11 +23,13 @@ Reconnection variant (script already has a token from a previous connection):
 ### `welcome` (server → script, reply to `hello`)
 
 ```json
-{"type":"welcome","carId":"car_7f3a","token":"9f1c2a...","tickRate":30,"trackId":"monza_short"}
+{"type":"welcome","carId":"car_7f3a","token":"9f1c2a...","tickRate":30,"trackId":"monza_short","maxSpeed":220,"accelRate":300,"brakeRate":400}
 ```
 If `hello` carried a valid, still-active token, `welcome` rebinds to the existing car (position,
 lap, checkpoint progress are preserved) and may return the same token. If the token is unknown or
 its grace window expired, the server treats it as a brand-new car and issues a fresh token.
+`maxSpeed`/`accelRate`/`brakeRate` mirror `server/src/config.ts` (`MAX_SPEED`/`ACCEL`/
+`BRAKE_DECEL`) so a script can reason about its own vehicle limits without hardcoding them.
 
 ### `input` (script → server, any time after `welcome`)
 
@@ -53,11 +55,15 @@ its grace window expired, the server treats it as a brand-new car and issues a f
     "position": {"x": 120.4, "y": 88.2},
     "velocity": {"x": 3.1, "y": 0.4},
     "speed": 12.3,
+    "acceleration": 45.0,
     "angle": 1.57,
     "lap": 2,
     "lapProgress": 0.42,
-    "distanceToLeftWall": 4.2,
-    "distanceToRightWall": 3.8,
+    "distanceAhead": 96.0,
+    "distanceAheadLeft": 140.2,
+    "distanceAheadRight": 52.7,
+    "distanceLeft": 30.1,
+    "distanceRight": 28.9,
     "nextCheckpoints": [
       {"id": 5, "position": {"x": 140, "y": 90}},
       {"id": 6, "position": {"x": 160, "y": 95}}
@@ -70,9 +76,14 @@ its grace window expired, the server treats it as a brand-new car and issues a f
   "raceState": "running"
 }
 ```
-- `raceState` ∈ `"waiting" | "running" | "finished"`.
+- `raceState` ∈ `"waiting" | "running" | "paused" | "finished"`.
 - `cars` lists every other car currently in the race (not `you`), with a reduced field set.
 - `nextCheckpoints` gives at least the next checkpoint, optionally a short lookahead.
+- `acceleration` (px/s²): `speed` delta since the previous tick — positive accelerating, negative
+  braking/impacting a wall, `0` while coasting (no friction, Constitution IV).
+- `distanceAhead`/`distanceAheadLeft`/`distanceAheadRight`/`distanceLeft`/`distanceRight` (px):
+  wall-probe distance in 5 directions relative to the car's current heading (0°, ±45°, ±90°) —
+  see `server/src/simulation/geometry.ts` `probeWallDistance`.
 
 ### `error` (server → script, as needed)
 
@@ -84,10 +95,11 @@ its grace window expired, the server treats it as a brand-new car and issues a f
 
 ## Transport 2 — Spectator connection (WebSocket)
 
-Read-only. The client never sends gameplay messages; server never applies any WebSocket message
-to the simulation.
+Mostly one-way (server broadcasts, client just listens), **except** the admin commands below —
+those genuinely act on the simulation. See Constitution III amendment: this is intentional and
+unauthenticated (no account system in this project), not an oversight.
 
-### `track` (server → client, once on connect)
+### `track` (server → client, on connect, and again whenever the active circuit changes)
 
 ```json
 {"type":"track","track": { "...": "full Track JSON, see contracts/track-schema.md" }}
@@ -105,6 +117,28 @@ to the simulation.
   "raceState": "running"
 }
 ```
+
+### Admin commands (client → server) and their replies
+
+```json
+{"type":"listTracks"}
+→ {"type":"trackList","tracks":[{"id":"basic_oval","name":"Basic Oval"}]}
+
+{"type":"selectTrack","trackId":"sprint_oval"}
+{"type":"importTrack","track": { "...": "full Track JSON" }}
+{"type":"launch"}
+{"type":"pause"}
+{"type":"stop"}
+→ {"type":"controlAck","ok":true|false,"message":"..."}
+```
+- `selectTrack`/`importTrack` success also triggers a `track` broadcast to every connected
+  spectator (not just the requester), and resets every connected car onto the new grid rather
+  than disconnecting it.
+- `importTrack`'s `track` field validates through the exact same `validateTrack` as every other
+  circuit source (Constitution V); `id` must additionally match `^[a-z0-9_]+$` and not already
+  exist, and the payload is capped (~256KB) — see `server/src/simulation/trackLibrary.ts`.
+- `stop` resets every car to lap 0 at its starting grid position; `pause` freezes in place
+  (`tickOnce` becomes a no-op outside `raceState:"running"`); `launch` (re)starts the tick loop.
 
 ## Cross-cutting rules
 

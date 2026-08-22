@@ -6,6 +6,7 @@ export interface CarState {
   position: Vec2;
   velocity: Vec2;
   speed: number; // scalar forward speed, px/s
+  acceleration: number; // px/s^2, change in speed since the previous tick (telemetry only)
   angle: number; // radians
   throttle: number; // 0..1, last applied command
   brake: number; // 0..1

@@ -12,9 +12,7 @@
   "checkpoints": [
     { "id": 0, "x": 0, "y": 64, "x2": 128, "y2": 64 }
   ],
-  "startPositions": [
-    { "x": 32, "y": 64, "angle": 0 }
-  ]
+  "startPosition": { "x": 32, "y": 64, "angle": 0 }
 }
 ```
 
@@ -33,8 +31,8 @@
 - `checkpoints`: ordered by `id` starting at 0. `id: 0` is also the start/finish line. Each entry
   is a world-space segment `(x,y)-(x2,y2)` a car must cross, in ascending `id` order, to count a
   lap when it re-crosses `id: 0`.
-- `startPositions`: one entry per grid slot on the starting straight, ordered — car *N* connecting
-  gets `startPositions[N % length]` (implementation detail, not part of the contract itself).
+- `startPosition`: a single position/heading. Every car starts here — there is no staggered grid,
+  by design (see research.md "Un seul point de départ pour toutes les voitures").
 
 ## Validation rules (enforced by `tracks/validate.ts`, shared by fixed tracks / editor / generator)
 
@@ -47,7 +45,7 @@
    is part of the loop.
 5. **Checkpoint coverage**: checkpoints, in `id` order, are reachable in sequence while walking
    the loop starting from `id: 0` (no checkpoint requires backtracking).
-6. **At least one start position**, lying on/adjacent to the `id: 0` segment.
+6. **Start position** lies on/adjacent to the `id: 0` segment.
 
 A track failing any rule is rejected: the fixed-tracks build step fails the build, the editor
 refuses to export, and the generator discards the attempt and retries with a new seed.

@@ -4,7 +4,7 @@ import type { World } from "../simulation/world.js";
 import type { SessionManager } from "./session.js";
 import { parseDriverLine, serializeMessage } from "./protocol.js";
 import { RateLimiter } from "./rateLimit.js";
-import { TCP_PORT, TICK_RATE } from "../config.js";
+import { ACCEL, BRAKE_DECEL, MAX_SPEED, TCP_PORT, TICK_RATE } from "../config.js";
 
 interface Connection {
   socket: Socket;
@@ -119,6 +119,9 @@ export class DriverServer {
         token,
         tickRate: TICK_RATE,
         trackId: this.world.track.id,
+        maxSpeed: MAX_SPEED,
+        accelRate: ACCEL,
+        brakeRate: BRAKE_DECEL,
       };
       send(conn.socket, welcome);
       return;

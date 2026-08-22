@@ -18,7 +18,7 @@ const SINGLE_CHECKPOINT_TRACK: Track = {
     { x: 0, y: 1, type: "curve", rotation: 270 },
   ],
   checkpoints: [{ id: 0, x: 64, y: 0, x2: 64, y2: 128 }],
-  startPositions: [{ x: 64, y: 64, angle: 0 }],
+  startPosition: { x: 64, y: 64, angle: 0 },
 };
 
 describe("World with a single-checkpoint track", () => {
@@ -31,6 +31,28 @@ describe("World with a single-checkpoint track", () => {
       for (let i = 0; i < 60; i++) world.tickOnce();
     }).not.toThrow();
     expect(car.nextCheckpointIndex).toBe(0);
+  });
+});
+
+describe("buildTelemetryFor wall-distance sensors", () => {
+  it("reports 5 independent directional distances and the car's current acceleration", () => {
+    const world = new World(loadTrack(SINGLE_CHECKPOINT_TRACK));
+    const car = world.addCar("car_1", "Solo");
+    world.applyInput(car.carId, 1, 0, 0);
+    world.tickOnce();
+
+    const telemetry = world.buildTelemetryFor(car.carId)!;
+    const { distanceAhead, distanceAheadLeft, distanceAheadRight, distanceLeft, distanceRight } = telemetry.you;
+
+    for (const distance of [distanceAhead, distanceAheadLeft, distanceAheadRight, distanceLeft, distanceRight]) {
+      expect(distance).toBeGreaterThanOrEqual(0);
+    }
+    // Not every direction can be identical on a real track — this would only happen if the
+    // probe angles collapsed into one (a regression in how they're derived from car.angle).
+    const distinctValues = new Set([distanceAhead, distanceAheadLeft, distanceAheadRight, distanceLeft, distanceRight]);
+    expect(distinctValues.size).toBeGreaterThan(1);
+
+    expect(telemetry.you.acceleration).toBe(car.acceleration);
   });
 });
 
@@ -91,7 +113,7 @@ describe("admin race controls", () => {
       ...SINGLE_CHECKPOINT_TRACK,
       id: "other",
       name: "Other",
-      startPositions: [{ x: 192, y: 64, angle: 0 }], // a different (still valid) start cell
+      startPosition: { x: 192, y: 64, angle: 0 }, // a different (still valid) start cell
     };
     world.selectTrack(loadTrack(otherTrack));
 

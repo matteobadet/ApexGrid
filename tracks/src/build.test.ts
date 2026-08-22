@@ -36,6 +36,29 @@ describe("buildTrack", () => {
     expect(() => buildTrack({ id: "bad", name: "Bad", path: "ESWNESWN" })).toThrow(/self-intersects/);
   });
 
+  it("never places a checkpoint on a curve tile (a car following the corridor without aiming for a specific point can miss a straight-line cut through an annulus)", () => {
+    const track = buildTrack({
+      id: "test_l_checkpoints",
+      name: "Test L Checkpoints",
+      path: rotateToStraightStart(lShape(8, 6, 3, 2)),
+      checkpointCount: 8,
+    });
+    const tileSize = track.grid.tileSize;
+    const tileAt = (x: number, y: number) => track.tiles.find((t) => t.x === x && t.y === y);
+
+    // This specific shape/checkpointCount combination is known to naturally land at least one
+    // naive checkpoint index on a curve tile — the regression this test guards against.
+    expect(track.tiles.some((t) => t.type === "curve")).toBe(true);
+
+    for (const cp of track.checkpoints) {
+      const midX = (cp.x + cp.x2) / 2;
+      const midY = (cp.y + cp.y2) / 2;
+      const tile = tileAt(Math.floor(midX / tileSize), Math.floor(midY / tileSize));
+      expect(tile?.type).toBe("straight");
+    }
+    expect(validateTrack(track).valid).toBe(true);
+  });
+
   it("rejects a start/finish placed on a corner", () => {
     // Raw rectangleRing() output starts at a corner (E then, eventually, N) — not rotated.
     expect(() => buildTrack({ id: "bad", name: "Bad", path: rectangleRing(6, 4) })).toThrow(

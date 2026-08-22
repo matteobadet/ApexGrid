@@ -22,5 +22,5 @@ export const ACCEL = 300; // px/s^2
 export const BRAKE_DECEL = 400; // px/s^2
 export const TURN_RATE = 3; // rad/s at full steer
 
-export const WALL_PROBE_STEP = 4; // px, resolution for distanceToLeftWall/RightWall
+export const WALL_PROBE_STEP = 4; // px, resolution for the 5 wall-distance sensors
 export const WALL_PROBE_MAX_RANGE = 256; // px

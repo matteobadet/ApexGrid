@@ -7,3 +7,4 @@ build/
 client/dist/
 tracks/generated/*.json
 tracks/imported/*.json
+__pycache__/

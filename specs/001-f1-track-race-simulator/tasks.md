@@ -266,6 +266,84 @@ version au même titre que le token en clair ; à revoir avant un déploiement I
 
 ---
 
+## Phase 10: Post-launch — Capteurs de distance directionnels + accélération (FR-012 étendu)
+
+**Contexte**: demande explicite de l'utilisateur pour permettre des scripts pilotes plus avancés
+(anticiper un virage/mur avant d'être dessus, réagir à l'accélération/freinage réel). Deux
+décisions prises avec l'utilisateur avant implémentation : renommage complet des capteurs de mur
+en 5 champs symétriques (plutôt que garder les 2 existants + en ajouter 3), et exposition à la
+fois de l'accélération par tick ET des capacités du véhicule au handshake.
+
+- [x] T061 `shared/src/protocol.ts` : `YouTelemetry.distanceToLeftWall`/`distanceToRightWall`
+      renommés/remplacés par `distanceAhead`, `distanceAheadLeft`, `distanceAheadRight`,
+      `distanceLeft`, `distanceRight` (0°, ±45°, ±90° relatifs au cap) ; ajout de
+      `YouTelemetry.acceleration` (px/s², delta de vitesse depuis le tick précédent) ; ajout de
+      `WelcomeMessage.maxSpeed`/`accelRate`/`brakeRate` (miroir de `server/src/config.ts`)
+- [x] T062 `server/src/simulation/car.ts` : `CarState.acceleration` calculé dans `stepCar` après
+      résolution de collision (un impact contre un mur produit donc une accélération fortement
+      négative sur ce tick précis, pas seulement un freinage volontaire)
+- [x] T063 `server/src/simulation/world.ts` `buildTelemetryFor` : les 5 sondes de distance via
+      `probeWallDistance` à des angles dérivés de `car.angle`, plus `acceleration`
+- [x] T064 `server/src/net/tcpServer.ts` : `welcome` inclut `maxSpeed`/`accelRate`/`brakeRate`
+- [x] T065 Tests : `car.test.ts` (4 tests — accélère, freine, coaste à 0 sans frottement, impact
+      mur détecté au tick précis), `world.test.ts` (5 sondes distinctes + `acceleration`
+      cohérente avec `car.acceleration`) ; `docs/protocol.md` et
+      `contracts/network-protocol.md` resynchronisés (ce dernier avait aussi pris du retard sur
+      les commandes admin de la Phase 9, corrigé au passage)
+
+---
+
+## Phase 11: Post-launch — Bot d'exemple navigation par capteurs de murs
+
+**Contexte**: demande explicite de l'utilisateur — un bot d'exemple qui se repère uniquement avec
+les 5 distances aux murs de la Phase 10, sans jamais utiliser la position du prochain checkpoint.
+
+- [x] T066 `examples/drivers/python/wall_follower_bot.py` : pleins gaz par défaut, virage
+      proportionnel à l'écart gauche/droite (+ un peu de diagonale pour anticiper le virage),
+      ralentit/freine quand `distanceAhead` diminue. Vérifié en conditions réelles : boucle
+      `basic_oval` et `corner_cut_east` (circuit en L, virage concave) sans jamais se bloquer
+- [x] T067 **Bug réel trouvé en testant ce bot** (pas par les tests existants) : sur
+      `corner_cut_east`, le tour ne comptait jamais bien que la voiture boucle physiquement le
+      circuit sans problème — un checkpoint tombait sur une tuile en virage, que ce bot pouvait
+      suivre sans jamais croiser (voir research.md "Placement des checkpoints sur virage"). Corrigé
+      dans `tracks/src/build.ts` (checkpoints toujours décalés vers la prochaine tuile droite) ;
+      les 20 circuits fixes reconstruits (`npm run build:fixed`), 21/21 toujours valides ; le
+      générateur procédural en bénéficie automatiquement (même `buildTrack`). Test de non-régression
+      ajouté dans `tracks/src/build.test.ts`. Rejoué le bot sur `corner_cut_east` après correction :
+      tour compté normalement (0→1→2)
+
+---
+
+## Phase 12: Post-launch — Point de départ unique pour toutes les voitures
+
+**Contexte**: en observant une capture d'écran de deux voitures démarrant à des endroits
+visiblement différents sur `hook_turn_flip`, l'utilisateur a confirmé que c'était le
+comportement voulu (petite grille de départ à 2 emplacements en tourniquet) mais a ensuite
+explicitement demandé un point de départ unique et partagé par toutes les voitures. Voir
+research.md "Un seul point de départ pour toutes les voitures".
+
+- [x] T068 `shared/src/track.ts` : `Track.startPositions: StartPosition[]` →
+      `Track.startPosition: StartPosition` (objet unique, plus de tourniquet)
+- [x] T069 `tracks/src/validate.ts`/`build.ts` : validateur et générateur de circuits adaptés au
+      champ unique (plus de "2ᵉ emplacement", donc plus de risque qu'il tombe sur un virage)
+- [x] T070 `server/src/simulation/world.ts` : `nextStartSlot`/tourniquet supprimés, chaque voiture
+      (nouvelle connexion, `stop`, changement de circuit) utilise directement `track.startPosition`
+- [x] T071 `client/src/editor/save.ts` : exporte un seul `startPosition` (dérivé de la tuile du
+      checkpoint 0 et d'une tuile voisine pour l'angle)
+- [x] T072 Migration : les 20 circuits fixes reconstruits, `basic_oval.json` édité à la main
+      (seul circuit non généré par `build.ts`), `tracks/schema/track.schema.json` et tous les
+      fixtures de tests mis à jour. 55/55 tests toujours au vert
+- [x] T073 Vérifié en conditions réelles : deux scripts connectés simultanément sur
+      `hook_turn_flip` reçoivent bien la position et l'angle strictement identiques ; un pilote
+      boucle toujours normalement `basic_oval` après la migration
+
+**Note**: en vérifiant, une voiture pilotée par `basic_driver.py` (pilotage naïf vers le
+checkpoint suivant) reste bloquée un long moment dans un angle de `hook_turn_flip` — comportement
+préexistant, indépendant de ce changement (confirmé : `basic_oval` n'est pas affecté), pas
+creusé plus loin faute de demande explicite.
+
+---
+
 ## Dependencies & Execution Order
 
 - Setup (Phase 1) → Foundational (Phase 2) → bloque toutes les user stories.

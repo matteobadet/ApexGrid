@@ -38,21 +38,19 @@ export function exportTrack(state: EditorState, id: string, name: string): Expor
       : { id, x: wx, y: wy + EDITOR_TILE_SIZE / 2, x2: wx + EDITOR_TILE_SIZE, y2: wy + EDITOR_TILE_SIZE / 2 };
   });
 
+  // Every car starts at the same spot — checkpoint 0's tile. The facing angle just needs to
+  // point along the corridor, so any neighboring track tile will do (either direction around
+  // the loop is a valid race, this only picks which way the car happens to face at t=0).
   const startCell = state.checkpointCells[0];
   const neighborCell = NEIGHBOR_OFFSETS.map(([dx, dy]) => ({ x: startCell.x + dx, y: startCell.y + dy })).find(
     (c) => state.tiles.has(`${c.x},${c.y}`),
   );
-
-  let startPositions: StartPosition[] = [];
-  if (neighborCell) {
-    const angle = Math.atan2(startCell.y - neighborCell.y, startCell.x - neighborCell.x);
-    const toStart = (c: { x: number; y: number }): StartPosition => ({
-      x: c.x * EDITOR_TILE_SIZE + EDITOR_TILE_SIZE / 2,
-      y: c.y * EDITOR_TILE_SIZE + EDITOR_TILE_SIZE / 2,
-      angle,
-    });
-    startPositions = [toStart(startCell), toStart(neighborCell)];
-  }
+  const angle = neighborCell ? Math.atan2(startCell.y - neighborCell.y, startCell.x - neighborCell.x) : 0;
+  const startPosition: StartPosition = {
+    x: startCell.x * EDITOR_TILE_SIZE + EDITOR_TILE_SIZE / 2,
+    y: startCell.y * EDITOR_TILE_SIZE + EDITOR_TILE_SIZE / 2,
+    angle,
+  };
 
   const maxX = Math.max(...tiles.map((t) => t.x));
   const maxY = Math.max(...tiles.map((t) => t.y));
@@ -63,7 +61,7 @@ export function exportTrack(state: EditorState, id: string, name: string): Expor
     grid: { width: maxX + 1, height: maxY + 1, tileSize: EDITOR_TILE_SIZE },
     tiles,
     checkpoints,
-    startPositions,
+    startPosition,
   };
 
   const result = validateTrack(track);

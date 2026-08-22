@@ -20,6 +20,12 @@ export interface WelcomeMessage {
   token: string;
   tickRate: number;
   trackId: string;
+  /** px/s, the speed a car can never exceed. */
+  maxSpeed: number;
+  /** px/s^2 gained per tick at full throttle. */
+  accelRate: number;
+  /** px/s^2 lost per tick at full brake. */
+  brakeRate: number;
 }
 
 export interface InputMessage {
@@ -52,11 +58,18 @@ export interface YouTelemetry {
   position: Vec2;
   velocity: Vec2;
   speed: number;
+  /** px/s^2, change in speed since the previous tick — positive while accelerating, negative
+   * while braking/coasting-down. */
+  acceleration: number;
   angle: number;
   lap: number;
   lapProgress: number;
-  distanceToLeftWall: number;
-  distanceToRightWall: number;
+  /** Distance (px) to the nearest wall in each direction relative to the car's heading. */
+  distanceAhead: number;
+  distanceAheadLeft: number;
+  distanceAheadRight: number;
+  distanceLeft: number;
+  distanceRight: number;
   nextCheckpoints: CheckpointRef[];
   rank: number;
 }
