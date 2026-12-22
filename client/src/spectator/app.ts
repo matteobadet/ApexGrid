@@ -1,6 +1,7 @@
 import type { StateMessage, Track } from "@f1track/shared";
 import { SpectatorClient } from "../net/wsClient.js";
-import { findFinishCell, TileRenderer, type Cell } from "../render/tiles.js";
+import { findFinishCell, type Cell } from "../render/tiles.js";
+import { Backdrop } from "../render/backdrop.js";
 import { CarRenderer, findCarNear } from "../render/cars.js";
 import { fitCamera, screenToWorld, type Camera } from "../render/camera.js";
 import { Hud } from "./hud.js";
@@ -27,7 +28,9 @@ export function startSpectator(): void {
   const ctx = canvas.getContext("2d")!;
   const connectionBanner = document.getElementById("connection-banner")!;
 
-  const tileRenderer = new TileRenderer();
+  const backdrop = new Backdrop();
+  const hudEl = document.getElementById("hud")!;
+  const panelEl = document.getElementById("control-panel")!;
   const carRenderer = new CarRenderer();
   const hud = new Hud();
 
@@ -40,9 +43,29 @@ export function startSpectator(): void {
   function resizeCanvas(): void {
     canvas.width = canvas.clientWidth * window.devicePixelRatio;
     canvas.height = canvas.clientHeight * window.devicePixelRatio;
-    if (track) camera = fitCamera(track.grid, canvas.width, canvas.height);
+    frameTrack();
+  }
+
+  // keeps the track clear of the standings and the control bar
+  function frameTrack(): void {
+    if (!track) return;
+    const ratio = window.devicePixelRatio;
+    const view = canvas.getBoundingClientRect();
+    const hudBox = hudEl.getBoundingClientRect();
+    const panelBox = panelEl.getBoundingClientRect();
+    const wide = view.width >= 900;
+    camera = fitCamera(track.grid, canvas.width, canvas.height, {
+      left: wide ? (hudBox.right - view.left + 8) * ratio : 8 * ratio,
+      top: ((wide ? panelBox.bottom : hudBox.bottom) - view.top + 6) * ratio,
+      right: 8 * ratio,
+      bottom: (wide ? 32 : view.bottom - panelBox.top + 8) * ratio,
+      worldPadding: 62,
+    });
   }
   window.addEventListener("resize", resizeCanvas);
+  const panelsObserver = new ResizeObserver(frameTrack);
+  panelsObserver.observe(hudEl);
+  panelsObserver.observe(panelEl);
 
   const client = new SpectatorClient(wsUrl(), {
     onTrack: (receivedTrack) => {
@@ -87,10 +110,13 @@ export function startSpectator(): void {
 
     if (!track || !camera) return;
 
+    backdrop.draw(ctx, canvas, camera, track, finishCell, performance.now());
+
     ctx.save();
     ctx.setTransform(camera.scale, 0, 0, camera.scale, camera.offsetX, camera.offsetY);
-    tileRenderer.drawGrid(ctx, track.tiles, track.grid, finishCell);
-    if (latestState) carRenderer.drawCars(ctx, latestState.cars, targetedCarId);
+    if (latestState) {
+      carRenderer.drawCars(ctx, latestState.cars, targetedCarId, camera.scale / window.devicePixelRatio);
+    }
     ctx.restore();
 
     if (latestState) {
@@ -98,7 +124,7 @@ export function startSpectator(): void {
     }
   }
 
-  Promise.all([tileRenderer.whenReady(), carRenderer.whenReady()]).then(() => {
+  carRenderer.whenReady().then(() => {
     resizeCanvas();
     client.connect();
     requestAnimationFrame(render);

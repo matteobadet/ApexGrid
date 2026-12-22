@@ -1,6 +1,6 @@
 import type { Track } from "@f1track/shared";
 import { fitCamera, screenToWorld, type Camera } from "../render/camera.js";
-import { TileRenderer } from "../render/tiles.js";
+import { paintLawn, paintRoad } from "../render/scenery.js";
 import { Palette } from "./palette.js";
 import { applyPlacementTool } from "./placement.js";
 import { applyCheckpointTool, drawCheckpoints } from "./checkpoints.js";
@@ -27,10 +27,12 @@ export function startEditor(): void {
 
   document.getElementById("hud")!.style.display = "none";
   document.getElementById("hint")!.style.display = "none";
+  document.getElementById("control-panel")!.style.display = "none";
   document.getElementById("editor-toolbar")!.classList.add("visible");
 
   const state = new EditorState();
-  const tileRenderer = new TileRenderer();
+  const toolbar = document.getElementById("editor-toolbar")!;
+  const lawn = document.createElement("canvas");
   const nominalGrid = { width: EDITOR_GRID_COLS, height: EDITOR_GRID_ROWS, tileSize: EDITOR_TILE_SIZE };
   let camera: Camera = fitCamera(nominalGrid, canvas.width || 1280, canvas.height || 720);
 
@@ -42,9 +44,36 @@ export function startEditor(): void {
   function resize(): void {
     canvas.width = canvas.clientWidth * window.devicePixelRatio;
     canvas.height = canvas.clientHeight * window.devicePixelRatio;
-    camera = fitCamera(nominalGrid, canvas.width, canvas.height);
+    // la grille reste entierement sous la barre d'outils
+    const top = (toolbar.getBoundingClientRect().bottom - canvas.getBoundingClientRect().top) * window.devicePixelRatio;
+    camera = fitCamera(nominalGrid, canvas.width, canvas.height, { top });
+    paintBackground();
   }
-  window.addEventListener("resize", resize);
+
+  function paintBackground(): void {
+    lawn.width = canvas.width;
+    lawn.height = canvas.height;
+    const background = lawn.getContext("2d")!;
+    background.setTransform(camera.scale, 0, 0, camera.scale, camera.offsetX, camera.offsetY);
+    const area = {
+      x0: -camera.offsetX / camera.scale,
+      y0: -camera.offsetY / camera.scale,
+      x1: (canvas.width - camera.offsetX) / camera.scale,
+      y1: (canvas.height - camera.offsetY) / camera.scale,
+    };
+    paintLawn(background, area);
+    // tout ce qui est hors de la grille est assombri : on ne peut pas y poser de tuile
+    background.beginPath();
+    background.rect(area.x0, area.y0, area.x1 - area.x0, area.y1 - area.y0);
+    background.rect(0, 0, nominalGrid.width * EDITOR_TILE_SIZE, nominalGrid.height * EDITOR_TILE_SIZE);
+    background.fillStyle = "rgba(30,24,52,0.4)";
+    background.fill("evenodd");
+  }
+
+  window.addEventListener("resize", () => {
+    resize();
+    render();
+  });
 
   const palette = new Palette(() => render());
 
@@ -106,19 +135,18 @@ export function startEditor(): void {
 
   function render(): void {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = "#0d0f14";
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(lawn, 0, 0);
 
     ctx.save();
     ctx.setTransform(camera.scale, 0, 0, camera.scale, camera.offsetX, camera.offsetY);
     drawEditorGrid(ctx);
-    tileRenderer.drawGrid(ctx, [...state.tiles.values()], nominalGrid, state.checkpointCells[0] ?? null);
+    const first = state.checkpointCells[0];
+    const finish = first ? state.tiles.get(`${first.x},${first.y}`) : undefined;
+    paintRoad(ctx, [...state.tiles.values()], EDITOR_TILE_SIZE, finish?.type === "straight" ? finish : null);
     drawCheckpoints(ctx, state);
     ctx.restore();
   }
 
-  tileRenderer.whenReady().then(() => {
-    resize();
-    render();
-  });
+  resize();
+  render();
 }

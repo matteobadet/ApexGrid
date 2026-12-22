@@ -6,8 +6,8 @@ export function drawEditorGrid(ctx: CanvasRenderingContext2D): void {
   const height = EDITOR_GRID_ROWS * EDITOR_TILE_SIZE;
 
   ctx.save();
-  ctx.strokeStyle = "rgba(255,255,255,0.08)";
-  ctx.lineWidth = 1;
+  ctx.strokeStyle = "rgba(255,246,222,0.3)";
+  ctx.lineWidth = 2;
   ctx.beginPath();
   for (let x = 0; x <= EDITOR_GRID_COLS; x++) {
     ctx.moveTo(x * EDITOR_TILE_SIZE, 0);

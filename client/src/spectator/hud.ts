@@ -1,4 +1,5 @@
 import type { CarSummary, RaceState } from "@f1track/shared";
+import { liveryOf } from "../render/cars.js";
 
 // The project fixes the simulation tick at 30Hz (Constitution — Contraintes Techniques); the
 // spectator protocol doesn't repeat that rate per-message, so it's used here as a display-only
@@ -29,9 +30,10 @@ export class Hud {
     this.standingsEl.innerHTML = sorted
       .map((car) => {
         const label = `${escapeHtml(car.carName)} — tour ${car.lap}`;
+        const swatch = `<i style="background:${liveryOf(car.carId)}"></i>`;
         return car.carId === targetedCarId
-          ? `<li class="you">${label}</li>`
-          : `<li>${label}</li>`;
+          ? `<li class="you">${swatch}${label}</li>`
+          : `<li>${swatch}${label}</li>`;
       })
       .join("");
   }
